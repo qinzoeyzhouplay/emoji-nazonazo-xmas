@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>えもじ なぞなぞ クリスマスばん</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="えもじなぞ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* Layout: one full-screen stage; header strip (coins, sound) + screen swapped inside. Night-green felt, red ribbon, gold stars. */
+:root{
+  --bg:#0f3d2e; --bg2:#14513c; --card:#fffaf0; --ink:#3a2418; --red:#d62f3a; --gold:#ffc83d; --snow:#ffffff;
+  --disp:"Mochiy Pop One","Zen Maru Gothic",system-ui,sans-serif; --body:"Zen Maru Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--snow);font-family:var(--body);font-weight:700;overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+#app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;max-width:1100px;margin:0 auto}
+header #bReset{margin-left:auto}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;flex:none}
+header .coins{background:#00000040;border:3px solid var(--gold);border-radius:999px;padding:4px 14px;font-family:var(--disp);font-size:22px;color:var(--gold);display:flex;gap:8px;align-items:center}
+.ib{width:48px;height:48px;border-radius:50%;border:3px solid #fff8;background:#ffffff1f;color:#fff;font-size:24px;display:grid;place-items:center;cursor:pointer;padding:0}
+.ib.off{opacity:.45}
+.ib:focus-visible,.btn:focus-visible,.card:focus-visible,.bauble:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+main{flex:1;min-height:0;overflow-y:auto;padding:4px 16px 24px;display:flex;flex-direction:column;align-items:center}
+h1,h2{font-family:var(--disp);font-weight:400;margin:0;text-align:center;text-wrap:balance}
+.btn{font-family:var(--disp);font-size:22px;border:0;border-radius:999px;padding:14px 28px;background:var(--red);color:#fff;box-shadow:0 6px 0 #8f1c25;cursor:pointer;min-height:56px}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #8f1c25}
+.btn.gold{background:var(--gold);color:#5a3200;box-shadow:0 6px 0 #b88410}
+.btn.gold:active{box-shadow:0 2px 0 #b88410}
+.btn.ghost{background:#ffffff26;box-shadow:0 6px 0 #0006}
+.btn.green{background:#2f9e5b;box-shadow:0 6px 0 #1b6b3a}
+.row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center}
+/* title */
+#s-title{justify-content:center;gap:18px;text-align:center}
+#s-title .big{font-size:clamp(38px,8vw,76px);line-height:1.15;text-shadow:0 5px 0 #0007}
+#s-title .tree{font-size:clamp(80px,18vw,150px);animation:bob 2.4s ease-in-out infinite}
+#s-title .sub{font-size:18px;opacity:.9}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-3deg)}}
+/* home */
+.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;width:100%;margin-top:14px}
+.bauble{position:relative;border:0;background:none;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;font-family:var(--body);font-weight:900}
+.bauble .ball{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;font-size:56px;box-shadow:inset -10px -12px 18px #0004, inset 8px 8px 14px #fff6, 0 8px 0 #0004;position:relative}
+.bauble .ball::before{content:"";position:absolute;top:-14px;width:22px;height:16px;border-radius:4px 4px 0 0;background:var(--gold)}
+.bauble .nm{font-size:16px;text-align:center;text-wrap:balance}
+.bauble .pr{font-size:13px;opacity:.9;background:#0004;border-radius:99px;padding:1px 10px}
+.bauble:active .ball{transform:scale(.94)}
+.bonus-btn{margin-top:18px}
+/* category */
+.crumb{width:100%;display:flex;align-items:center;gap:10px;margin:6px 0 10px}
+.crumb h2{font-size:26px;flex:1;text-align:left}
+.lvh{width:100%;font-family:var(--disp);font-size:18px;margin:14px 0 8px;display:flex;gap:10px;align-items:center}
+.lvh span.c{background:var(--gold);color:#5a3200;border-radius:99px;padding:2px 12px;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:12px;width:100%}
+.card{aspect-ratio:1;border:0;border-radius:18px;background:var(--card);color:var(--ink);font-family:var(--disp);font-size:30px;cursor:pointer;position:relative;box-shadow:0 6px 0 #0005;display:grid;place-items:center}
+.card::before{content:"";position:absolute;left:0;right:0;top:50%;height:12px;background:var(--red);transform:translateY(-50%);opacity:.9}
+.card::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:12px;background:var(--red);transform:translateX(-50%);opacity:.9}
+.card span{position:relative;z-index:2;background:var(--card);border-radius:50%;width:44px;height:44px;display:grid;place-items:center;font-size:22px}
+.card.done{background:#fff}.card.done::before,.card.done::after{display:none}
+.card.done span{background:none;border-radius:0;width:100%;height:100%;font-size:44px;padding:8px}.card.done span img{max-width:100%;max-height:100%;object-fit:contain}.card.done span svg{max-width:100%;max-height:100%}
+.card:active{transform:translateY(4px);box-shadow:0 2px 0 #0005}
+/* riddle */
+.panel{background:var(--card);color:var(--ink);border-radius:28px;padding:18px;width:100%;box-shadow:0 8px 0 #0005;display:flex;flex-direction:column;align-items:center;gap:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{background:var(--red);color:#fff;border-radius:99px;padding:4px 14px;font-size:16px}
+.chip.g{background:var(--gold);color:#5a3200}
+.clue{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:6px}
+.clue .ct{border:0;background:#fff;border-radius:22px;width:clamp(78px,15vw,128px);height:clamp(78px,15vw,128px);font-size:clamp(46px,9vw,78px);display:grid;place-items:center;box-shadow:0 5px 0 #0002;animation:pop .45s both}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.q{font-family:var(--disp);font-size:28px;color:var(--red)}
+.ans{display:none;flex-direction:column;align-items:center;gap:4px;animation:pop .5s both}
+.ans.show{display:flex}
+.ans .pic{font-size:clamp(90px,22vw,150px);line-height:1.1;display:grid;place-items:center}
+.ans .pic img{width:clamp(90px,22vw,150px);height:clamp(90px,22vw,150px);object-fit:contain}
+.clue .ct img,.clue .ct svg{width:72%;height:72%;object-fit:contain}
+.ans .pic svg{width:clamp(90px,22vw,150px);height:clamp(90px,22vw,150px)}
+.ans .ja{font-family:var(--disp);font-size:clamp(34px,8vw,56px);color:var(--red)}
+.ans .en{font-size:clamp(24px,5vw,36px);color:#2d6a4f}
+.earn{font-family:var(--disp);font-size:24px;color:#b88410}
+.fly{position:fixed;z-index:50;font-size:40px;pointer-events:none;transition:transform .9s cubic-bezier(.5,-0.3,.8,.6),opacity .9s}
+/* modal */
+#ov{position:fixed;inset:0;z-index:40;background:#000a;display:none;place-items:center;padding:20px}
+#ov.show{display:grid}
+#ov .box{background:var(--card);color:var(--ink);border-radius:28px;padding:26px;max-width:480px;width:100%;text-align:center;display:flex;flex-direction:column;gap:16px;align-items:center;box-shadow:0 10px 0 #0006}
+#ov .big{font-size:80px}
+#ov h2{font-size:30px;color:var(--red)}
+.note{font-size:13px;opacity:.75;text-align:center;margin-top:18px}
+
+.doorwrap{flex:1;display:grid;place-items:center;width:100%}
+.door{font-size:min(46vw,300px);line-height:1;cursor:pointer;display:flex;flex-direction:column;align-items:center;transition:transform .9s,opacity .9s;text-align:center;filter:drop-shadow(0 8px 0 #0005)}
+.door span{font-family:var(--disp);font-size:20px;margin-top:6px}
+.door.open{transform:scale(2.4);opacity:0}
+.room{position:relative;width:min(100%,900px);aspect-ratio:16/10;border-radius:24px;overflow:hidden;container-type:inline-size;box-shadow:0 10px 0 #0006;background:#7a3b2a}
+.room>*{position:absolute}
+.wall{inset:0 0 34% 0;background:linear-gradient(#a8452f,#c8623f);}
+.wall::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 6cqw,#ffffff10 6cqw 6.4cqw)}
+.floor{inset:66% 0 0 0;background:repeating-linear-gradient(90deg,#8a5a34 0 9cqw,#7a4d2b 9cqw 9.3cqw)}
+.rug{left:22%;right:22%;top:80%;height:14%;border-radius:50%;background:radial-gradient(#d62f3a,#8f1c25);box-shadow:0 0 0 .8cqw #ffc83d55}
+.win{left:6%;top:8%;width:18%;height:32%;background:linear-gradient(#17325a,#2b5a8c);border:1.2cqw solid #f4e3c1;border-radius:2cqw 2cqw 0 0;overflow:hidden}
+.win span{position:absolute;right:12%;top:10%;font-size:5cqw}.win i{position:absolute;inset:0;background:radial-gradient(#fff 1.2px,#0000 2px) 0 0/16px 16px;animation:sn 4s linear infinite}
+@keyframes sn{to{background-position:8px 16px}}
+.fire{right:4%;top:22%;width:22%;height:44%}
+.fire .fp{position:absolute;left:12%;right:12%;bottom:0;height:64%;background:#3b2218;border:1cqw solid #6d3a28;border-radius:3cqw 3cqw 0 0;display:grid;place-items:end center;font-size:8cqw;line-height:1}
+.fire .mantel{position:absolute;left:-4%;right:-4%;top:30%;height:7%;background:#e9d1a5;border-radius:1cqw}
+.table{left:2%;top:58%;width:34%;height:7%;background:#e9c58f;border-radius:1cqw;box-shadow:0 2.5cqw 0 -1cqw #8a5a34}
+.obj{background:none;border:0;padding:0;cursor:pointer;line-height:1;transition:transform .2s,filter .3s;filter:brightness(.55) saturate(.7)}
+.obj:active{transform:scale(.92)}
+.obj:not(.lit)::before{content:"✨";position:absolute;right:-30%;top:-30%;font-size:.45em;animation:tw 1.2s ease-in-out infinite}
+@keyframes tw{50%{transform:scale(1.5) rotate(20deg);opacity:.5}}
+.obj.lit{filter:drop-shadow(0 0 2.2cqw #ffc83d) brightness(1.1)}
+.obj em{position:absolute;right:-8%;bottom:-6%;font-style:normal;font-size:.4em;background:#2f9e5b;color:#fff;border-radius:50%;width:1.3em;height:1.3em;display:grid;place-items:center}
+.tree{left:42%;top:12%;width:20%;height:70%;font-size:22cqw;filter:none!important}
+.tree .trunk{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:.95em}
+.tree .star{position:absolute;left:0;right:0;top:-4%;text-align:center;font-size:.28em;filter:grayscale(1) brightness(.5);transition:filter .6s}
+.tree .star.lit{filter:drop-shadow(0 0 3cqw #ffc83d);animation:pulse 1s ease-in-out infinite}
+.tree.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-1.2cqw)}75%{transform:translateX(1.2cqw)}}
+@keyframes pulse{50%{transform:scale(1.25)}}
+.o-gift{left:32%;top:70%;font-size:9cqw}.o-sock{left:73%;top:30%;font-size:7cqw}.o-cocoa{left:7%;top:45%;font-size:8cqw}.o-ginger{left:22%;top:45.5%;font-size:7.5cqw}
+#fx{inset:0;width:100%;height:100%;pointer-events:none}
+.merry{left:0;right:0;top:36%;text-align:center;font-family:var(--disp);font-size:6cqw;color:#ffc83d;text-shadow:0 .6cqw 0 #8f1c25;animation:pop .6s both}
+#ov.wide .box{max-width:560px;max-height:96%;overflow:auto;gap:12px;padding:20px}
+.pzhead{width:100%;display:flex;justify-content:space-between;align-items:center;font-family:var(--disp);font-size:22px;color:var(--red)}
+.ib.sm{width:44px;height:44px;font-size:20px;background:#2d6a4f;border-color:#2d6a4f}
+.btn.sm{font-size:16px;padding:8px 18px;min-height:44px}
+.note-card{background:#fff6d6;border:3px dashed #d9a62e;border-radius:14px;padding:8px 18px;font-size:30px;color:var(--ink);transform:rotate(-1.5deg)}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.tiles.col{flex-direction:column;align-items:center}
+.tl{background:#fff;border:3px solid #e6d3b3;border-radius:16px;min-width:76px;padding:6px 10px;display:flex;flex-direction:column;align-items:center;position:relative;color:var(--ink)}
+.tl b{font-size:38px;font-weight:400;line-height:1.1}.tl i{font-style:normal;font-family:var(--disp);font-size:30px;color:var(--red)}
+.tl u{position:absolute;left:4px;top:2px;font-size:16px;text-decoration:none;color:#2d6a4f}
+.tl.sp{border-color:#ffc83d;box-shadow:0 0 14px #ffc83d;animation:tw2 1.2s infinite}.tl.sp b::before{content:"✨";font-size:22px}
+@keyframes tw2{50%{box-shadow:0 0 4px #ffc83d}}
+.mug{font-size:74px;line-height:1}
+.gman{display:grid;grid-template-columns:auto auto auto;gap:6px;align-items:center;justify-items:center}
+.gman .gh{grid-column:2;font-size:54px}.gman .gb{display:flex;flex-direction:column;gap:6px}
+.btn3{width:44px;height:44px;border-radius:50%;color:#fff;font-family:var(--disp);font-size:24px;display:grid;place-items:center;box-shadow:inset -3px -3px 0 #0003}
+.gman .gl{grid-row:2}.gman .gb{grid-row:2}.gman .gr{grid-row:2}
+.star.big{font-size:70px;line-height:1}.star.dim{filter:grayscale(1) brightness(.6)}
+.slots{display:flex;gap:10px;justify-content:center}
+.slots b{width:56px;height:64px;border-radius:12px;background:#f3ead7;border:3px solid #c9b48c;display:grid;place-items:center;font-family:var(--disp);font-size:34px;color:var(--ink)}
+.slots.good b{background:#cfe9d6;border-color:#2f9e5b}.slots.bad{animation:sh .4s}.slots.bad b{background:#fde0e0;border-color:var(--red)}
+.kp{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;max-width:400px}
+.kp button{font-family:var(--disp);font-size:26px;height:56px;border:0;border-radius:14px;background:#2d6a4f;color:#fff;box-shadow:0 4px 0 #1b4332;cursor:pointer}
+.kp button:active{transform:translateY(3px);box-shadow:0 1px 0 #1b4332}.kp .bk{background:#7b6a5c;box-shadow:0 4px 0 #4b4036}
+.hinttx{min-height:22px;font-size:16px;color:#2d6a4f}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div id="app">
+  <header>
+    <button class="ib" id="bHome" aria-label="ホーム" style="display:none">🏠</button>
+    <button class="ib" id="bMusic" aria-label="おんがく">🎵</button>
+    <button class="ib" id="bVoice" aria-label="こえ">🔊</button>
+    <button class="ib" id="bReset" aria-label="あたらしい ひと">🔄</button>
+    
+  </header>
+  <main id="main"></main>
+</div>
+<div id="ov"><div class="box" id="ovbox"></div></div>
+
+<script>
+const ITEMS=[{"id": "5", "lv": 1, "cat": "food", "ja": "たまご", "en": "Egg", "ans": "🥚", "clue": ["🐔", "⭕", "🐣"], "voice": ["にわとり", "まるい", "ひよこ"]}, {"id": "6", "lv": 1, "cat": "food", "ja": "おにぎり", "en": "Rice ball", "ans": "🍙", "clue": ["🍚", "🤲", "🔺"], "voice": ["ごはん", "にぎにぎ", "さんかく"]}, {"id": "7", "lv": 1, "cat": "food", "ja": "ラーメン", "en": "Ramen", "ans": "🍜", "clue": ["🍥", "♨️", "🥢"], "voice": ["なると", "あつあつ", "おはし"]}, {"id": "8", "lv": 1, "cat": "food", "ja": "カレー", "en": "Curry rice", "ans": "🍛", "clue": ["🥕", "🥔", "🍚", "🟤"], "voice": ["にんじん", "じゃがいも", "ごはん", "ちゃいろ"]}, {"id": "9", "lv": 1, "cat": "food", "ja": "たこやき", "en": "Takoyaki", "ans": "{img_f9}", "clue": ["🐙", "⚪", "🔥", "🥢"], "voice": ["たこ", "まるい", "あつあつ", "おはし"]}, {"id": "10", "lv": 1, "cat": "food", "ja": "やきそば", "en": "Yakisoba", "ans": "{img_f10}", "clue": ["🔥", "🍝", "🟤", "🥢"], "voice": ["ひ", "めん", "ソース", "おはし"]}, {"id": "11", "lv": 1, "cat": "food", "ja": "おすし", "en": "Sushi", "ans": "🍣", "clue": ["🍚", "🐟", "🇯🇵"], "voice": ["ごはん", "さかな", "にほん"]}, {"id": "12", "lv": 1, "cat": "food", "ja": "ピザ", "en": "Pizza", "ans": "🍕", "clue": ["🇮🇹", "🧀", "⭕"], "voice": ["イタリア", "チーズ", "まるい"]}, {"id": "13", "lv": 1, "cat": "food", "ja": "ハンバーガー", "en": "Hamburger", "ans": "🍔", "clue": ["🍞", "🥩", "🧀", "🥬"], "voice": ["パン", "おにく", "チーズ", "レタス"]}, {"id": "14", "lv": 1, "cat": "food", "ja": "フライドポテト", "en": "French fries", "ans": "🍟", "clue": ["🥔", "⚱️", "🧂"], "voice": ["じゃがいも", "あぶら", "しお"]}, {"id": "16", "lv": 1, "cat": "food", "ja": "オムライス", "en": "Omelet rice", "ans": "{img_f16}", "clue": ["🍚", "🍳", "{img_ketchup}", "🟡"], "voice": ["ごはん", "たまご", "ケチャップ", "きいろ"]}, {"id": "17", "lv": 1, "cat": "food", "ja": "ポップコーン", "en": "Popcorn", "ans": "🍿", "clue": ["🌽", "💥", "🎬"], "voice": ["とうもろこし", "ポン", "えいが"]}, {"id": "19", "lv": 1, "cat": "food", "ja": "トマト", "en": "Tomato", "ans": "🍅", "clue": ["🔴", "🥗", "☀️"], "voice": ["あか", "サラダ", "なつ"]}, {"id": "20", "lv": 1, "cat": "food", "ja": "ハッピーセット", "en": "Happy Meal", "ans": "{img_f20}", "clue": ["🍟", "🥤", "🧸", "〽️"], "voice": ["ポテト", "ジュース", "おもちゃ", "きいろのエム"]}, {"id": "21", "lv": 2, "cat": "food", "ja": "やきいも", "en": "Roasted sweet potato", "ans": "🍠", "clue": ["🍂", "🔥", "🚚", "🟣"], "voice": ["あき", "ひ", "トラック", "むらさき"]}, {"id": "23", "lv": 2, "cat": "food", "ja": "サンドイッチ", "en": "Sandwich", "ans": "🥪", "clue": ["🍞", "🥬", "🍅", "🧺"], "voice": ["パン", "レタス", "トマト", "ピクニック"]}, {"id": "24", "lv": 2, "cat": "food", "ja": "カップラーメン", "en": "Cup noodles", "ans": "🍜", "clue": ["⏳", "3️⃣", "🔥", "🥤"], "voice": ["まつ", "さんぷん", "おゆ", "カップ"]}, {"id": "25", "lv": 2, "cat": "food", "ja": "かいてんずし", "en": "Conveyor-belt sushi", "ans": "🍣", "clue": ["🔄", "🍚", "🐟", "🍵"], "voice": ["くるくる", "ごはん", "さかな", "おちゃ"]}, {"id": "31", "lv": 2, "cat": "food", "ja": "メロンパン", "en": "Melon bread", "ans": "{img_f31}", "clue": ["🟡", "🕸️", "🍞", "😋"], "voice": ["きいろ", "あみあみ", "パン", "あまい"]}, {"id": "33", "lv": 2, "cat": "food", "ja": "ホットケーキ", "en": "Pancakes", "ans": "🥞", "clue": ["🧈", "🍯", "🔥", "🍳"], "voice": ["バター", "はちみつ", "あつあつ", "フライパン"]}, {"id": "35", "lv": 2, "cat": "food", "ja": "ぶどう", "en": "Grapes", "ans": "🍇", "clue": ["🟣", "⭕", "⭕", "⭕"], "voice": ["むらさき", "まる", "まる", "まる"]}, {"id": "36", "lv": 2, "cat": "food", "ja": "スパゲッティ", "en": "Spaghetti", "ans": "🍝", "clue": ["🌀", "🍅", "🍴"], "voice": ["くるくる", "トマト", "フォーク"]}, {"id": "42", "lv": 3, "cat": "food", "ja": "ハンバーグ", "en": "Hamburger steak", "ans": "{img_f42}", "clue": ["🧅", "🥩", "✋", "🔥"], "voice": ["たまねぎ", "おにく", "ぺたぺた", "やいた"]}, {"id": "44", "lv": 3, "cat": "food", "ja": "おもち", "en": "Rice cake (mochi)", "ans": "{img_f44}", "clue": ["⚪", "🎍", "{img_kine}", "{img_nobinobi}"], "voice": ["しろ", "おしょうがつ", "きね", "のびる"]}, {"id": "45", "lv": 3, "cat": "food", "ja": "たいやき", "en": "Taiyaki", "ans": "{img_f45}", "clue": ["🫘", "🔥", "🌊", "🥞"], "voice": ["あんこ", "あつあつ", "うみ", "ホットケーキ"]}, {"id": "46", "lv": 3, "cat": "food", "ja": "そうめん", "en": "Somen noodles", "ans": "{img_f46}", "clue": ["💧", "🎋", "⚪", "☀️"], "voice": ["みず", "たけ", "しろ", "なつ"]}, {"id": "49", "lv": 3, "cat": "food", "ja": "おべんとう", "en": "Bento box", "ans": "🍱", "clue": ["🎒", "🧺", "🥢", "🍙"], "voice": ["リュック", "ピクニック", "おはし", "おにぎり"]}, {"id": "51", "lv": 1, "cat": "sweets", "ja": "ソフトクリーム", "en": "Soft serve ice cream", "ans": "🍦", "clue": ["🌀", "☁️", "🧇"], "voice": ["くるくる", "くも", "コーン"]}, {"id": "52", "lv": 1, "cat": "sweets", "ja": "ドーナツ", "en": "Donut", "ans": "🍩", "clue": ["⭕", "🕳️", "🍫"], "voice": ["まる", "あな", "チョコ"]}, {"id": "54", "lv": 1, "cat": "sweets", "ja": "ペロペロキャンディ", "en": "Lollipop", "ans": "🍭", "clue": ["👅", "🌀", "🌈"], "voice": ["ペロペロ", "ぐるぐる", "にじいろ"]}, {"id": "55", "lv": 1, "cat": "sweets", "ja": "チョコレート", "en": "Chocolate", "ans": "🍫", "clue": ["💝", "🟤", "{img_cacao}"], "voice": ["バレンタイン", "ちゃいろ", "まめ"]}, {"id": "56", "lv": 1, "cat": "sweets", "ja": "ポッキー", "en": "Pocky sticks", "ans": "🍫", "clue": ["🥢", "🔴", "😋"], "voice": ["ほそいぼう", "あか", "おいしい"]}, {"id": "57", "lv": 1, "cat": "sweets", "ja": "プリン", "en": "Pudding", "ans": "🍮", "clue": ["🥚", "🥛", "🟤", "🟡"], "voice": ["たまご", "ぎゅうにゅう", "ちゃいろ", "きいろ"]}, {"id": "58", "lv": 1, "cat": "sweets", "ja": "アイスクリーム", "en": "Ice cream", "ans": "🍨", "clue": ["❄️", "🥶", "😋", "☀️"], "voice": ["つめたい", "ひやひや", "おいしい", "なつ"]}, {"id": "59", "lv": 1, "cat": "sweets", "ja": "ショートケーキ", "en": "Shortcake", "ans": "🍰", "clue": ["🍓", "☁️", "🧽", "{img_cream}"], "voice": ["いちご", "ふわふわ", "スポンジ", "なまクリーム"]}, {"id": "61", "lv": 1, "cat": "sweets", "ja": "ガム", "en": "Chewing gum", "ans": "👄", "clue": ["🫧", "💥", "😁"], "voice": ["あわ", "パチン", "にっこり"]}, {"id": "62", "lv": 1, "cat": "sweets", "ja": "グミ", "en": "Gummy candy", "ans": "{img_f62}", "clue": ["🐻", "🌈", "🦷"], "voice": ["くま", "にじいろ", "かむ"]}, {"id": "64", "lv": 1, "cat": "sweets", "ja": "わたあめ", "en": "Cotton candy", "ans": "{img_f64}", "clue": ["☁️", "🍬", "🎪"], "voice": ["くも", "あめ", "おまつり"]}, {"id": "67", "lv": 2, "cat": "sweets", "ja": "せんべい", "en": "Rice cracker", "ans": "🍘", "clue": ["🍚", "🔥", "🔊", "🍵"], "voice": ["おこめ", "やく", "パリン", "おちゃ"]}, {"id": "68", "lv": 2, "cat": "sweets", "ja": "だんご", "en": "Dango", "ans": "🍡", "clue": ["🌕", "🐰", "🍵", "⚪⚪⚪"], "voice": ["おつきさま", "うさぎ", "おちゃ", "さんこ"]}, {"id": "69", "lv": 2, "cat": "sweets", "ja": "マシュマロ", "en": "Marshmallow", "ans": "{img_f69}", "clue": ["☁️", "🔥", "🏕️"], "voice": ["ふわふわ", "やく", "キャンプ"]}, {"id": "70", "lv": 2, "cat": "sweets", "ja": "ブラックサンダー", "en": "Black Thunder", "ans": "{img_f70}", "clue": ["⚫", "⚡", "🤤"], "voice": ["くろ", "かみなり", "おいしい"]}, {"id": "71", "lv": 2, "cat": "sweets", "ja": "ガリガリくん", "en": "Garigari-kun ice bar", "ans": "{img_f71}", "clue": ["🧊", "🔵", "🪵", "😋"], "voice": ["こおり", "あお", "ぼう", "おいしい"]}, {"id": "72", "lv": 2, "cat": "sweets", "ja": "パフェ", "en": "Parfait", "ans": "🍨", "clue": ["🍓", "🍌", "🍒", "🥄", "☁️"], "voice": ["いちご", "バナナ", "さくらんぼ", "スプーン", "クリーム"]}, {"id": "75", "lv": 2, "cat": "sweets", "ja": "ジュース", "en": "Juice", "ans": "🧃", "clue": ["🍊", "🍎", "🍇", "🥤"], "voice": ["みかん", "りんご", "ぶどう", "のみもの"]}, {"id": "77", "lv": 3, "cat": "sweets", "ja": "うまい棒", "en": "Umaibo", "ans": "🌽", "clue": ["🐴", "😋", "📏"], "voice": ["うま", "おいしい", "ぼう"]}, {"id": "78", "lv": 3, "cat": "sweets", "ja": "どらやき", "en": "Dorayaki", "ans": "{img_f78}", "clue": ["🫘", "🥞", "🥞", "🤖"], "voice": ["あんこ", "ホットケーキ", "ホットケーキ", "ロボット"]}, {"id": "79", "lv": 3, "cat": "sweets", "ja": "いちごだいふく", "en": "Strawberry daifuku", "ans": "{img_f79}", "clue": ["🍓", "⚪", "🫘"], "voice": ["いちご", "しろ", "あんこ"]}, {"id": "81", "lv": 3, "cat": "sweets", "ja": "ゼリー", "en": "Jelly", "ans": "{img_f81}", "clue": ["🫧", "💃", "🥄"], "voice": ["みずみずしい", "ぷるぷる", "スプーン"]}, {"id": "83", "lv": 3, "cat": "sweets", "ja": "バウムクーヘン", "en": "Baumkuchen", "ans": "{img_f83}", "clue": ["🌳", "⭕", "🔄", "🍰"], "voice": ["き", "わっか", "ぐるぐる", "ケーキ"]}, {"id": "87", "lv": 1, "cat": "animal", "ja": "ライオン", "en": "Lion", "ans": "🦁", "clue": ["👑", "📢", "😾"], "voice": ["おうさま", "ガオー", "こわいかお"]}, {"id": "89", "lv": 1, "cat": "animal", "ja": "コアラ", "en": "Koala", "ans": "🐨", "clue": ["🇦🇺", "🌿", "😴"], "voice": ["オーストラリア", "はっぱ", "ねむい"]}, {"id": "92", "lv": 1, "cat": "animal", "ja": "うさぎ", "en": "Rabbit", "ans": "🐰", "clue": ["🥕", "👂", "🌙"], "voice": ["にんじん", "ながいみみ", "おつきさま"]}, {"id": "93", "lv": 1, "cat": "animal", "ja": "ねこ", "en": "Cat", "ans": "🐱", "clue": ["🐟", "🧶", "🐭", "🐾"], "voice": ["さかな", "けいと", "ねずみ", "にくきゅう"]}, {"id": "94", "lv": 1, "cat": "animal", "ja": "いぬ", "en": "Dog", "ans": "🐶", "clue": ["🦴", "🔗", "🚶", "👃"], "voice": ["ほね", "くさり", "おさんぽ", "はな"]}, {"id": "96", "lv": 1, "cat": "animal", "ja": "くま", "en": "Bear", "ans": "🐻", "clue": ["🍯", "🌲", "🐾"], "voice": ["はちみつ", "もり", "あしあと"]}, {"id": "97", "lv": 1, "cat": "animal", "ja": "ひよこ", "en": "Chick", "ans": "🐥", "clue": ["🥚", "🟡", "🤏"], "voice": ["たまご", "きいろ", "ちいさい"]}, {"id": "98", "lv": 1, "cat": "animal", "ja": "カエル", "en": "Frog", "ans": "🐸", "clue": ["🌧️", "🟢", "🦵"], "voice": ["あめ", "みどり", "ジャンプ"]}, {"id": "99", "lv": 1, "cat": "animal", "ja": "ダンゴムシ", "en": "Pill bug", "ans": "{img_f99}", "clue": ["🍡", "🏐", "🪨"], "voice": ["だんご", "ボール", "いし"]}, {"id": "101", "lv": 2, "cat": "animal", "ja": "フクロウ", "en": "Owl", "ans": "🦉", "clue": ["🌙", "👀", "🌳", "🤫"], "voice": ["よる", "おおきなめ", "き", "しずか"]}, {"id": "102", "lv": 2, "cat": "animal", "ja": "クラゲ", "en": "Jellyfish", "ans": "🪼", "clue": ["🌊", "☂️", "⚡"], "voice": ["うみ", "かさ", "ビリビリ"]}, {"id": "104", "lv": 2, "cat": "animal", "ja": "カタツムリ", "en": "Snail", "ans": "🐌", "clue": ["🌧️", "🏠", "🌿", "🫧"], "voice": ["あめ", "おうち", "はっぱ", "ぬるぬる"]}, {"id": "105", "lv": 2, "cat": "animal", "ja": "ハムスター", "en": "Hamster", "ans": "🐹", "clue": ["🌻", "🎡", "😋", "🏠"], "voice": ["ひまわりのたね", "かいてんかご", "もぐもぐ", "おうち"]}, {"id": "106", "lv": 2, "cat": "animal", "ja": "しろくま", "en": "Polar bear", "ans": "🐻‍❄️", "clue": ["❄️", "🐻", "⚪", "🧊"], "voice": ["ゆき", "くま", "しろ", "こおり"]}, {"id": "107", "lv": 2, "cat": "animal", "ja": "しまうま", "en": "Zebra", "ans": "🦓", "clue": ["⚫", "⚪", "🏇", "🌿"], "voice": ["くろ", "しろ", "しましま", "くさ"]}, {"id": "108", "lv": 2, "cat": "animal", "ja": "カンガルー", "en": "Kangaroo", "ans": "🦘", "clue": ["🇦🇺", "🤰", "🦵", "⬆️"], "voice": ["オーストラリア", "おなかのふくろ", "ジャンプ", "たかく"]}, {"id": "109", "lv": 2, "cat": "animal", "ja": "ゴリラ", "en": "Gorilla", "ans": "🦍", "clue": ["🍌", "🥁", "💪", "🌴"], "voice": ["バナナ", "ドラミング", "ちからもち", "やしのき"]}, {"id": "110", "lv": 2, "cat": "animal", "ja": "ぶた", "en": "Pig", "ans": "🐷", "clue": ["🏠", "🧱", "🐺", "3️⃣"], "voice": ["おうち", "れんが", "おおかみ", "さんびき"]}, {"id": "111", "lv": 2, "cat": "animal", "ja": "にわとり", "en": "Chicken", "ans": "🐔", "clue": ["🌅", "📢", "🥚"], "voice": ["あさ", "コケコッコー", "たまご"]}, {"id": "113", "lv": 3, "cat": "animal", "ja": "ハリネズミ", "en": "Hedgehog", "ans": "🦔", "clue": ["🌵", "🐭", "🎾"], "voice": ["とげとげ", "ねずみ", "まるくなる"]}, {"id": "114", "lv": 3, "cat": "animal", "ja": "クジラ", "en": "Whale", "ans": "🐋", "clue": ["🌊", "⛲", "🔝", "🎶"], "voice": ["うみ", "しおふき", "たかく", "うたう"]}, {"id": "115", "lv": 3, "cat": "animal", "ja": "タコ", "en": "Octopus", "ans": "🐙", "clue": ["🌊", "🕳️", "🖤", "8️⃣"], "voice": ["うみ", "つぼ", "すみ", "はっぽん"]}, {"id": "116", "lv": 3, "cat": "animal", "ja": "カニ", "en": "Crab", "ans": "🦀", "clue": ["🌊", "✂️", "➡️", "⬅️"], "voice": ["うみ", "はさみ", "みぎ", "ひだり"]}, {"id": "117", "lv": 3, "cat": "animal", "ja": "カブトムシ", "en": "Rhinoceros beetle", "ans": "{img_f117}", "clue": ["🌳", "🍯", "💪", "🌙"], "voice": ["き", "みつ", "ちからもち", "よる"]}, {"id": "119", "lv": 3, "cat": "animal", "ja": "ナマケモノ", "en": "Sloth", "ans": "🦥", "clue": ["🌴", "😴", "🐢", "⏳"], "voice": ["やしのき", "ねむい", "ゆっくり", "じかん"]}, {"id": "120", "lv": 3, "cat": "animal", "ja": "フラミンゴ", "en": "Flamingo", "ans": "🦩", "clue": ["🩷", "🦵", "1️⃣", "🌊"], "voice": ["ピンクいろ", "あし", "いっぽん", "みず"]}, {"id": "123", "lv": 1, "cat": "chara", "ja": "ドラえもん", "en": "Doraemon", "ans": "{img_f123}", "clue": ["🔵", "🐱", "🚪"], "voice": ["あお", "ねこ", "どこでもドア"]}, {"id": "125", "lv": 1, "cat": "chara", "ja": "ミッキーマウス", "en": "Mickey Mouse", "ans": "{img_f125}", "clue": ["🐭", "⚫", "🧤"], "voice": ["ねずみ", "くろ", "しろいて"]}, {"id": "127", "lv": 1, "cat": "chara", "ja": "カービィ", "en": "Kirby", "ans": "{img_f127}", "clue": ["🩷", "⚪", "😋"], "voice": ["ピンク", "まるい", "もぐもぐ"]}, {"id": "129", "lv": 1, "cat": "chara", "ja": "プーさん", "en": "Winnie the Pooh", "ans": "{img_f129}", "clue": ["🟡", "🍯", "🎈"], "voice": ["きいろ", "はちみつ", "ふうせん"]}, {"id": "131", "lv": 1, "cat": "chara", "ja": "ミニオン", "en": "Minion", "ans": "{img_f131}", "clue": ["🟡", "👖", "🍌"], "voice": ["きいろ", "オーバーオール", "バナナ"]}, {"id": "132", "lv": 1, "cat": "chara", "ja": "ニモ", "en": "Nemo", "ans": "{img_f132}", "clue": ["🟠", "⚪", "🪸", "🌊"], "voice": ["オレンジ", "しろ", "サンゴ", "うみ"]}, {"id": "134", "lv": 1, "cat": "chara", "ja": "スティッチ", "en": "Stitch", "ans": "{img_f134}", "clue": ["🔵", "🌺", "🛸"], "voice": ["あお", "はな", "ユーフォー"]}, {"id": "137", "lv": 1, "cat": "chara", "ja": "マリオ", "en": "Mario", "ans": "{img_f137}", "clue": ["🔴", "🧢", "🍄"], "voice": ["あか", "ぼうし", "キノコ"]}, {"id": "139", "lv": 1, "cat": "chara", "ja": "エルサ", "en": "Elsa", "ans": "{img_f139}", "clue": ["❄️", "👸🏼", "🏰"], "voice": ["ゆき", "おひめさま", "おしろ"]}, {"id": "141", "lv": 1, "cat": "chara", "ja": "ミッフィー", "en": "Miffy", "ans": "{img_f141}", "clue": ["✖️", "👄", "🇳🇱", "⚪"], "voice": ["バツ", "くち", "オランダ", "しろ"]}, {"id": "143", "lv": 2, "cat": "chara", "ja": "ちいかわ", "en": "Chiikawa", "ans": "{img_f143}", "clue": ["🤏", "⚪", "🥺", "🌱"], "voice": ["ちいさい", "しろ", "うるうる", "くさ"]}, {"id": "145", "lv": 2, "cat": "chara", "ja": "クロミ", "en": "Kuromi", "ans": "{img_f145}", "clue": ["🖤", "🩷", "💀", "🎀"], "voice": ["くろ", "ピンク", "ドクロ", "リボン"]}, {"id": "146", "lv": 2, "cat": "chara", "ja": "シナモロール", "en": "Cinnamoroll", "ans": "{img_f146}", "clue": ["👂", "⬆️", "🩵", "☁️"], "voice": ["おおきなみみ", "とべる", "みずいろ", "くも"]}, {"id": "147", "lv": 2, "cat": "chara", "ja": "ポムポムプリン", "en": "Pompompurin", "ans": "{img_f147}", "clue": ["🟡", "🎩", "🐶"], "voice": ["きいろ", "ぼうし", "いぬ"]}, {"id": "148", "lv": 2, "cat": "chara", "ja": "マイメロディ", "en": "My Melody", "ans": "{img_f148}", "clue": ["🩷", "👒", "🌸", "🐰"], "voice": ["ピンク", "ずきん", "はな", "うさぎ"]}, {"id": "149", "lv": 2, "cat": "chara", "ja": "イーブイ", "en": "Eevee", "ans": "{img_f149}", "clue": ["🤎", "🦊", "🌈", "✨"], "voice": ["ちゃいろ", "きつね", "にじ", "ひかる"]}, {"id": "167", "lv": 3, "cat": "chara", "ja": "ウルトラマン", "en": "Ultraman", "ans": "{img_f167}", "clue": ["🔴", "⚪", "🦖", "🏙️"], "voice": ["あか", "しろ", "かいじゅう", "まち"]}, {"id": "173", "lv": 3, "cat": "chara", "ja": "シンデレラ", "en": "Cinderella", "ans": "{img_f173}", "clue": ["🕛", "🎃", "🐭"], "voice": ["じゅうにじ", "かぼちゃ", "ねずみ"]}, {"id": "174", "lv": 3, "cat": "chara", "ja": "にんぎょひめ", "en": "The Little Mermaid", "ans": "{img_f174}", "clue": ["🌊", "🦀", "🔱"], "voice": ["うみ", "かに", "ほこ"]}, {"id": "175", "lv": 3, "cat": "chara", "ja": "しらゆきひめ", "en": "Snow White", "ans": "{img_f175}", "clue": ["🍎", "💋", "😴"], "voice": ["りんご", "キス", "ねむる"]}, {"id": "181", "lv": 1, "cat": "vehicle", "ja": "しょうぼうしゃ", "en": "Fire truck", "ans": "🚒", "clue": ["🚨", "🔥", "💦"], "voice": ["サイレン", "ひ", "みず"]}, {"id": "182", "lv": 1, "cat": "vehicle", "ja": "じてんしゃ", "en": "Bicycle", "ans": "🚲", "clue": ["🦵", "🔄", "🪖"], "voice": ["あし", "まわる", "ヘルメット"]}, {"id": "183", "lv": 1, "cat": "vehicle", "ja": "ひこうき", "en": "Airplane", "ans": "✈️", "clue": ["☁️", "🧳", "🧑‍✈️"], "voice": ["くも", "にもつ", "パイロット"]}, {"id": "184", "lv": 1, "cat": "vehicle", "ja": "ロケット", "en": "Rocket", "ans": "🚀", "clue": ["🌍", "🔥", "🧑‍🚀"], "voice": ["ちきゅう", "ほのお", "うちゅうひこうし"]}, {"id": "185", "lv": 1, "cat": "vehicle", "ja": "パトカー", "en": "Police car", "ans": "🚓", "clue": ["🚨", "🔵", "👮"], "voice": ["サイレン", "あお", "おまわりさん"]}, {"id": "186", "lv": 1, "cat": "vehicle", "ja": "バス", "en": "Bus", "ans": "🚌", "clue": ["🚏", "🧒", "🪟", "🔔"], "voice": ["バスてい", "こども", "まど", "ベル"]}, {"id": "187", "lv": 1, "cat": "vehicle", "ja": "でんしゃ", "en": "Train", "ans": "🚃", "clue": ["🛤️", "🎫", "💨"], "voice": ["せんろ", "きっぷ", "ビュン"]}, {"id": "188", "lv": 1, "cat": "vehicle", "ja": "トラック", "en": "Truck", "ans": "🚚", "clue": ["📦", "🛣️", "🏭"], "voice": ["にもつ", "どうろ", "こうじょう"]}, {"id": "190", "lv": 2, "cat": "vehicle", "ja": "きゅうきゅうしゃ", "en": "Ambulance", "ans": "🚑", "clue": ["🆘", "🚨", "🏥", "➕"], "voice": ["たすけて", "サイレン", "びょういん", "プラス"]}, {"id": "191", "lv": 2, "cat": "vehicle", "ja": "ヘリコプター", "en": "Helicopter", "ans": "🚁", "clue": ["🌀", "⬆️", "🌪️"], "voice": ["ぐるぐる", "うえ", "かぜ"]}, {"id": "192", "lv": 2, "cat": "vehicle", "ja": "しんかんせん", "en": "Bullet train", "ans": "🚄", "clue": ["🗻", "💨", "🇯🇵", "⚡"], "voice": ["ふじさん", "ビュン", "にほん", "はやい"]}, {"id": "194", "lv": 2, "cat": "vehicle", "ja": "トラクター", "en": "Tractor", "ans": "🚜", "clue": ["🌾", "🧑‍🌾", "🐄"], "voice": ["こむぎ", "のうふ", "うし"]}, {"id": "195", "lv": 3, "cat": "vehicle", "ja": "かいぞくせん", "en": "Pirate ship", "ans": "🛳️", "clue": ["🏴‍☠️", "🌊", "🪙"], "voice": ["かいぞく", "うみ", "きんか"]}, {"id": "197", "lv": 3, "cat": "vehicle", "ja": "ゴーカート", "en": "Go-kart", "ans": "🏎️", "clue": ["🏁", "🎡", "👦", "🛞"], "voice": ["ゴール", "ゆうえんち", "こども", "タイヤ"]}, {"id": "199", "lv": 1, "cat": "place", "ja": "どうぶつえん", "en": "Zoo", "ans": "🦒", "clue": ["🐘", "🦁", "🎟️"], "voice": ["ぞう", "ライオン", "チケット"]}, {"id": "200", "lv": 1, "cat": "place", "ja": "すいぞくかん", "en": "Aquarium", "ans": "🦈", "clue": ["🐬", "🐟", "🌊", "🎟️"], "voice": ["いるか", "さかな", "うみ", "チケット"]}, {"id": "201", "lv": 1, "cat": "place", "ja": "がっこう", "en": "School", "ans": "🏫", "clue": ["🎒", "📚", "🔔"], "voice": ["ランドセル", "ほん", "チャイム"]}, {"id": "202", "lv": 1, "cat": "place", "ja": "こうえん", "en": "Park", "ans": "{img_f202}", "clue": ["🌳", "⚽", "🧒", "🛝"], "voice": ["き", "ボール", "こども", "すべりだい"]}, {"id": "203", "lv": 1, "cat": "place", "ja": "びょういん", "en": "Hospital", "ans": "🏥", "clue": ["🚑", "💉", "🛏️"], "voice": ["きゅうきゅうしゃ", "ちゅうしゃ", "ベッド"]}, {"id": "204", "lv": 1, "cat": "place", "ja": "ゆうえんち", "en": "Amusement park", "ans": "🎡", "clue": ["🎢", "🎠", "🎈"], "voice": ["ジェットコースター", "メリーゴーラウンド", "ふうせん"]}, {"id": "206", "lv": 1, "cat": "place", "ja": "コンビニ", "en": "Convenience store", "ans": "🏪", "clue": ["🍙", "🧃", "☀️", "🌙"], "voice": ["おにぎり", "ジュース", "あさ", "よる"]}, {"id": "207", "lv": 1, "cat": "place", "ja": "おふろ", "en": "Bathtub", "ans": "🛁", "clue": ["🫧", "♨️", "🦆", "🧼"], "voice": ["あわ", "おゆ", "あひる", "せっけん"]}, {"id": "208", "lv": 1, "cat": "place", "ja": "プール", "en": "Swimming pool", "ans": "🏊", "clue": ["💦", "🩱", "☀️", "🛟"], "voice": ["みず", "みずぎ", "なつ", "うきわ"]}, {"id": "209", "lv": 2, "cat": "place", "ja": "ふじさん", "en": "Mt. Fuji", "ans": "🗻", "clue": ["🇯🇵", "❄️", "🔝"], "voice": ["にほん", "ゆき", "いちばんたかい"]}, {"id": "211", "lv": 2, "cat": "place", "ja": "スーパー", "en": "Supermarket", "ans": "{img_f211}", "clue": ["🛒", "🥬", "🐟", "💴"], "voice": ["カート", "やさい", "さかな", "おかね"]}, {"id": "212", "lv": 2, "cat": "place", "ja": "としょかん", "en": "Library", "ans": "🏛️", "clue": ["🤫", "📚", "🪑"], "voice": ["しずか", "ほん", "いす"]}, {"id": "213", "lv": 2, "cat": "place", "ja": "ゲームセンター", "en": "Arcade", "ans": "🕹️", "clue": ["🪙", "🧸", "🎰", "🔊"], "voice": ["コイン", "ぬいぐるみ", "ゲーム", "ピコピコ"]}, {"id": "214", "lv": 2, "cat": "place", "ja": "ディズニーランド", "en": "Disneyland", "ans": "{img_f214}", "clue": ["🏰", "🐭", "🎆", "🎠"], "voice": ["おしろ", "ねずみ", "はなび", "メリーゴーラウンド"]}, {"id": "219", "lv": 3, "cat": "place", "ja": "おばけやしき", "en": "Haunted house", "ans": "👻", "clue": ["🏚️", "😱", "🔦", "🕸️"], "voice": ["ふるいいえ", "きゃー", "かいちゅうでんとう", "くものす"]}, {"id": "220", "lv": 3, "cat": "place", "ja": "キャンプじょう", "en": "Campsite", "ans": "⛺", "clue": ["🔥", "🌲", "🌌", "🥘"], "voice": ["たきび", "き", "ほしぞら", "なべ"]}, {"id": "221", "lv": 3, "cat": "place", "ja": "とうきょうタワー", "en": "Tokyo Tower", "ans": "{img_f221}", "clue": ["🔴", "⚪", "📡", "🏙️"], "voice": ["あか", "しろ", "でんぱ", "まち"]}, {"id": "222", "lv": 3, "cat": "place", "ja": "ハワイ", "en": "Hawaii", "ans": "🤙", "clue": ["🌺", "🏄", "🍍", "🏝️"], "voice": ["はな", "サーフィン", "パイナップル", "しま"]}, {"id": "223", "lv": 3, "cat": "place", "ja": "くうこう", "en": "Airport", "ans": "🛄", "clue": ["✈️", "🧳", "🎫", "🛃"], "voice": ["ひこうき", "にもつ", "きっぷ", "チェック"]}, {"id": "224", "lv": 1, "cat": "xmas", "ja": "サンタクロース", "en": "Santa Claus", "ans": "🎅", "clue": ["🔴", "👴", "🎁", "🛷"], "voice": ["あか", "おじいさん", "プレゼント", "そり"]}, {"id": "225", "lv": 1, "cat": "xmas", "ja": "クリスマスツリー", "en": "Christmas tree", "ans": "🎄", "clue": ["🌲", "⭐", "💡", "🎁"], "voice": ["もみのき", "ほし", "でんきゅう", "プレゼント"]}, {"id": "226", "lv": 1, "cat": "xmas", "ja": "プレゼント", "en": "Present", "ans": "🎁", "clue": ["🎀", "📦", "😍"], "voice": ["リボン", "はこ", "わーい"]}, {"id": "227", "lv": 1, "cat": "xmas", "ja": "トナカイ", "en": "Reindeer", "ans": "🦌", "clue": ["🔴", "👃", "🛷", "✨"], "voice": ["あか", "はな", "そり", "ぴかぴか"]}, {"id": "229", "lv": 1, "cat": "xmas", "ja": "ゆきだるま", "en": "Snowman", "ans": "⛄", "clue": ["❄️", "🥕", "🎩", "🧣"], "voice": ["ゆき", "にんじん", "ぼうし", "マフラー"]}, {"id": "231", "lv": 1, "cat": "xmas", "ja": "くつした", "en": "Stocking", "ans": "🧦", "clue": ["🎄", "🎁", "🌙", "🛏️", "🦶"], "voice": ["クリスマス", "プレゼント", "よる", "ベッド", "あし"]}, {"id": "232", "lv": 1, "cat": "xmas", "ja": "てぶくろ", "en": "Gloves", "ans": "🧤", "clue": ["❄️", "🖐️", "🔥", "🧶"], "voice": ["さむい", "て", "あったか", "けいと"]}, {"id": "233", "lv": 1, "cat": "xmas", "ja": "マフラー", "en": "Scarf", "ans": "🧣", "clue": ["❄️", "🧶", "🦒", "🤗"], "voice": ["さむい", "けいと", "きりん", "ぽかぽか"]}, {"id": "237", "lv": 1, "cat": "xmas", "ja": "はなび", "en": "Fireworks", "ans": "🎆", "clue": ["🌃", "💥", "🔊", "🌺"], "voice": ["よる", "どーん", "おおきなおと", "はな"]}, {"id": "238", "lv": 2, "cat": "xmas", "ja": "リース", "en": "Wreath", "ans": "{img_wreath}", "clue": ["⭕", "🌿", "🔴", "🔔"], "voice": ["わっか", "はっぱ", "あか", "ベル"]}, {"id": "239", "lv": 2, "cat": "xmas", "ja": "こたつ", "en": "Kotatsu", "ans": "{img_f239}", "clue": ["❄️", "🍊", "🔥", "😴"], "voice": ["さむい", "みかん", "あったかい", "ねむい"]}, {"id": "243", "lv": 2, "cat": "xmas", "ja": "たなばた", "en": "Tanabata", "ans": "🌠", "clue": ["🎋", "✨", "⭐", "📝"], "voice": ["ささ", "きらきら", "ほし", "たんざく"]}, {"id": "244", "lv": 2, "cat": "xmas", "ja": "ひなまつり", "en": "Doll Festival", "ans": "🎎", "clue": ["👸", "🤴", "🌸", "🍡"], "voice": ["おひめさま", "おうじさま", "さくら", "だんご"]}, {"id": "246", "lv": 2, "cat": "xmas", "ja": "ジンジャーブレッドマン", "en": "Gingerbread man", "ans": "{img_ginger}", "clue": ["🍪", "🫚", "🧑", "🎄"], "voice": ["クッキー", "しょうが", "ひとがた", "クリスマス"]}, {"id": "249", "lv": 2, "cat": "xmas", "ja": "ソリ", "en": "Sleigh", "ans": "🛷", "clue": ["🦌", "🦌", "🎅", "🌌"], "voice": ["トナカイ", "トナカイ", "サンタ", "よぞら"]}, {"id": "254", "lv": 3, "cat": "xmas", "ja": "おとしだま", "en": "New Year's gift money", "ans": "🧧", "clue": ["✉️", "🧒", "💴", "🎍"], "voice": ["ふくろ", "こども", "おかね", "おしょうがつ"]}, {"id": "257", "lv": 3, "cat": "xmas", "ja": "ふゆやすみ", "en": "Winter break", "ans": "🛋️", "clue": ["❄️", "🎒", "❌", "🏠"], "voice": ["さむい", "がっこう", "おやすみ", "うち"]}, {"id": "258", "lv": 3, "cat": "xmas", "ja": "クリスマスイブ", "en": "Christmas Eve", "ans": "🌃", "clue": ["🌙", "🎅", "😴", "👀"], "voice": ["よる", "サンタ", "ねたふり", "のぞく"]}, {"id": "259", "lv": 1, "cat": "nature", "ja": "にじ", "en": "Rainbow", "ans": "🌈", "clue": ["🌧️", "➕", "☀️"], "voice": ["あめ", "たす", "おひさま"]}, {"id": "260", "lv": 1, "cat": "nature", "ja": "ゆき", "en": "Snow", "ans": "🌨️", "clue": ["❄️", "🥶", "🧤"], "voice": ["ふわふわ", "さむい", "てぶくろ"]}, {"id": "261", "lv": 1, "cat": "nature", "ja": "かみなり", "en": "Thunder", "ans": "⚡", "clue": ["🌧️", "🔊", "🙈"], "voice": ["あめ", "ゴロゴロ", "みざる"]}, {"id": "262", "lv": 1, "cat": "nature", "ja": "つき", "en": "Moon", "ans": "🌕", "clue": ["🌃", "🐰", "🍡"], "voice": ["よる", "うさぎ", "だんご"]}, {"id": "263", "lv": 1, "cat": "nature", "ja": "ひまわり", "en": "Sunflower", "ans": "🌻", "clue": ["☀️", "🟡", "🌱", "🐝"], "voice": ["おひさま", "きいろ", "たね", "はち"]}, {"id": "264", "lv": 2, "cat": "nature", "ja": "もみじ", "en": "Maple leaf", "ans": "🍁", "clue": ["🍂", "🔴", "🟠", "🖐️"], "voice": ["おちば", "あか", "オレンジ", "て"]}, {"id": "265", "lv": 2, "cat": "nature", "ja": "ながれぼし", "en": "Shooting star", "ans": "💫", "clue": ["🌃", "🙏", "✨"], "voice": ["よる", "おねがい", "きらり"]}, {"id": "266", "lv": 2, "cat": "nature", "ja": "たいふう", "en": "Typhoon", "ans": "🌪️", "clue": ["🌀", "💨", "🌧️", "🏠"], "voice": ["ぐるぐる", "かぜ", "あめ", "おうち"]}, {"id": "267", "lv": 2, "cat": "nature", "ja": "さくら", "en": "Cherry blossom", "ans": "🌸", "clue": ["🏫", "🎒", "🧒", "🌳"], "voice": ["がっこう", "ランドセル", "こども", "き"]}, {"id": "269", "lv": 3, "cat": "nature", "ja": "どんぐり", "en": "Acorn", "ans": "{img_f269}", "clue": ["🌳", "🐿️", "🍂", "🤎"], "voice": ["き", "りす", "おちば", "ちゃいろ"]}, {"id": "272", "lv": 1, "cat": "thing", "ja": "くつ", "en": "Shoes", "ans": "👟", "clue": ["🧦", "🦶", "🚪"], "voice": ["くつした", "あし", "げんかん"]}, {"id": "274", "lv": 1, "cat": "thing", "ja": "とけい", "en": "Clock", "ans": "⏰", "clue": ["🔢", "🔄", "👉", "⚙️"], "voice": ["すうじ", "まわる", "はり", "はぐるま"]}, {"id": "275", "lv": 1, "cat": "thing", "ja": "ふうせん", "en": "Balloon", "ans": "🎈", "clue": ["🌬️", "⬆️", "💥"], "voice": ["いき", "ふわり", "パン"]}, {"id": "276", "lv": 1, "cat": "thing", "ja": "かぎ", "en": "Key", "ans": "🔑", "clue": ["🚪", "🔒", "🔓"], "voice": ["ドア", "かぎをかける", "あく"]}, {"id": "277", "lv": 1, "cat": "thing", "ja": "スマホ", "en": "Smartphone", "ans": "📱", "clue": ["👆", "📞", "🎮", "🤳"], "voice": ["ゆび", "でんわ", "ゲーム", "じどり"]}, {"id": "283", "lv": 2, "cat": "thing", "ja": "ブロック", "en": "Building blocks", "ans": "{img_f283}", "clue": ["🟥", "🟦", "🟨", "🏗️"], "voice": ["あか", "あお", "きいろ", "つくる"]}, {"id": "286", "lv": 3, "cat": "thing", "ja": "カメラ", "en": "Camera", "ans": "📷", "clue": ["🔊", "✨", "😁", "🖼️"], "voice": ["パシャ", "ぴかっ", "にっこり", "しゃしん"]}, {"id": "287", "lv": 3, "cat": "thing", "ja": "ストロー", "en": "Straw", "ans": "{img_f287}", "clue": ["🥤", "➰", "😋", "🫧"], "voice": ["ジュース", "ながい", "おいしい", "あわ"]}, {"id": "288", "lv": 3, "cat": "thing", "ja": "サイコロ", "en": "Dice", "ans": "🎲", "clue": ["6️⃣", "⬜", "🔢", "🎯"], "voice": ["ろく", "しかく", "すうじ", "あたり"]}, {"id": "289", "lv": 3, "cat": "thing", "ja": "リモコン", "en": "Remote control", "ans": "{img_f289}", "clue": ["📺", "🔘", "✋", "🔋"], "voice": ["テレビ", "ボタン", "て", "でんち"]}, {"id": "292", "lv": 1, "cat": "job", "ja": "おいしゃさん", "en": "Doctor", "ans": "🧑‍⚕️", "clue": ["🏥", "🩺", "😷"], "voice": ["びょういん", "ちょうしんき", "マスク"]}, {"id": "294", "lv": 1, "cat": "job", "ja": "しょうぼうし", "en": "Firefighter", "ans": "🧑‍🚒", "clue": ["🔥", "💦", "🪜"], "voice": ["ひ", "みず", "はしご"]}, {"id": "295", "lv": 2, "cat": "job", "ja": "にんじゃ", "en": "Ninja", "ans": "🥷", "clue": ["⚫", "💨", "🏯"], "voice": ["くろ", "ひゅー", "おしろ"]}, {"id": "296", "lv": 2, "cat": "job", "ja": "うちゅうひこうし", "en": "Astronaut", "ans": "🧑‍🚀", "clue": ["🚀", "🌙", "🌍"], "voice": ["ロケット", "つき", "ちきゅう"]}, {"id": "298", "lv": 2, "cat": "job", "ja": "ケーキやさん", "en": "Cake shop", "ans": "{img_f298}", "clue": ["🍰", "👩‍🍳", "🍓", "🎂"], "voice": ["ケーキ", "パティシエ", "いちご", "おたんじょうび"]}, {"id": "299", "lv": 3, "cat": "job", "ja": "マジシャン", "en": "Magician", "ans": "🪄", "clue": ["🎩", "🐇", "✨", "🃏"], "voice": ["ぼうし", "うさぎ", "きらきら", "トランプ"]}, {"id": "300", "lv": 3, "cat": "job", "ja": "ピアニスト", "en": "Pianist", "ans": "🧑‍🎤", "clue": ["🎹", "👏", "🎶", "✨"], "voice": ["ピアノ", "はくしゅ", "おんがく", "きらきら"]}];
+const ICONS={"takoyaki": "<rect x=\"8\" y=\"62\" width=\"84\" height=\"22\" rx=\"8\" fill=\"#c98b4a\"/><circle cx=\"50\" cy=\"42\" r=\"30\" fill=\"#d9a05b\"/><path d=\"M24 36q26-16 52 0v8q-26-14-52 0z\" fill=\"#6b3a1f\"/><path d=\"M28 54q22 10 44 0\" stroke=\"#6b3a1f\" stroke-width=\"7\" fill=\"none\" stroke-linecap=\"round\"/><g fill=\"#4caf50\"><circle cx=\"38\" cy=\"30\" r=\"2.5\"/><circle cx=\"55\" cy=\"26\" r=\"2.5\"/><circle cx=\"64\" cy=\"38\" r=\"2.5\"/></g><path d=\"M40 32q4-6 8 0M52 34q4-6 8 0\" stroke=\"#fff3d1\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"48\" y=\"2\" width=\"4\" height=\"30\" rx=\"2\" fill=\"#8d5524\" transform=\"rotate(20 50 20)\"/>", "melonpan": "<ellipse cx=\"50\" cy=\"58\" rx=\"40\" ry=\"30\" fill=\"#f2c14e\"/><ellipse cx=\"50\" cy=\"54\" rx=\"40\" ry=\"28\" fill=\"#f7d774\"/><g stroke=\"#d9a62e\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"><path d=\"M18 40l50 36M32 30l50 36M12 56l36 26M50 26l36 26\"/><path d=\"M82 40l-50 36M68 30l-50 36M88 56l-36 26M50 26l-36 26\"/></g>", "hamburg": "<ellipse cx=\"50\" cy=\"64\" rx=\"42\" ry=\"14\" fill=\"#fff\"/><ellipse cx=\"50\" cy=\"56\" rx=\"38\" ry=\"26\" fill=\"#8b4a2b\"/><ellipse cx=\"50\" cy=\"52\" rx=\"34\" ry=\"22\" fill=\"#a45a32\"/><path d=\"M30 42q10-6 20-2\" stroke=\"#c9825a\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M26 56q24 14 48 0q-4 12-24 12t-24-12z\" fill=\"#c0392b\"/><circle cx=\"76\" cy=\"38\" r=\"8\" fill=\"#5aa85a\"/><circle cx=\"82\" cy=\"44\" r=\"6\" fill=\"#f2c14e\"/>", "mochi": "<ellipse cx=\"50\" cy=\"66\" rx=\"40\" ry=\"14\" fill=\"#fff\" stroke=\"#e5e5ef\" stroke-width=\"3\"/><path d=\"M14 64q-2-30 36-32q38 2 36 32q-36 16-72 0z\" fill=\"#fffdf8\" stroke=\"#e5e5ef\" stroke-width=\"3\"/><path d=\"M30 44q12-8 26-4\" stroke=\"#e5e5ef\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"40\" cy=\"58\" r=\"3\" fill=\"#6b4a3a\"/><circle cx=\"60\" cy=\"58\" r=\"3\" fill=\"#6b4a3a\"/><path d=\"M45 64q5 4 10 0\" stroke=\"#6b4a3a\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/>", "taiyaki": "<path d=\"M10 52q22-34 54-14l16-14v28l-16-8q-30 24-54-10z\" fill=\"#d9964a\"/><path d=\"M12 54q22 20 50-6l18 8\" stroke=\"#a8682a\" stroke-width=\"3\" fill=\"none\"/><circle cx=\"26\" cy=\"46\" r=\"4\" fill=\"#4b2a14\"/><g stroke=\"#a8682a\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"><path d=\"M38 40q4 8 0 18M48 38q4 8 0 22M58 42q4 8 0 14\"/></g><path d=\"M70 28l12-10M72 62l12 10\" stroke=\"#d9964a\" stroke-width=\"6\" stroke-linecap=\"round\"/>", "somen": "<ellipse cx=\"50\" cy=\"62\" rx=\"42\" ry=\"22\" fill=\"#dff1fb\" stroke=\"#8cc7e8\" stroke-width=\"3\"/><g stroke=\"#fff\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"><path d=\"M18 56q32-22 64 0M22 64q28-18 56 0M26 50q24-14 48 0\"/></g><g stroke=\"#e8ecf0\" stroke-width=\"1.5\" fill=\"none\"><path d=\"M18 56q32-22 64 0M22 64q28-18 56 0\"/></g><rect x=\"62\" y=\"22\" width=\"30\" height=\"8\" rx=\"4\" fill=\"#5aa85a\" transform=\"rotate(30 77 26)\"/><circle cx=\"34\" cy=\"68\" r=\"5\" fill=\"#e74c3c\" opacity=\".85\"/>", "watame": "<rect x=\"47\" y=\"56\" width=\"6\" height=\"40\" rx=\"3\" fill=\"#d9b88a\"/><g fill=\"#ffd1e6\"><circle cx=\"50\" cy=\"30\" r=\"22\"/><circle cx=\"32\" cy=\"38\" r=\"16\"/><circle cx=\"68\" cy=\"38\" r=\"16\"/><circle cx=\"40\" cy=\"52\" r=\"14\"/><circle cx=\"60\" cy=\"52\" r=\"14\"/></g><g fill=\"#ffe9f3\"><circle cx=\"42\" cy=\"26\" r=\"8\"/><circle cx=\"60\" cy=\"34\" r=\"7\"/></g>", "marshmallow": "<rect x=\"12\" y=\"30\" width=\"40\" height=\"40\" rx=\"12\" fill=\"#fff\" stroke=\"#f0e6ef\" stroke-width=\"3\" transform=\"rotate(-10 32 50)\"/><rect x=\"50\" y=\"34\" width=\"38\" height=\"38\" rx=\"12\" fill=\"#ffe3ee\" stroke=\"#f3cfe0\" stroke-width=\"3\" transform=\"rotate(8 69 53)\"/><circle cx=\"30\" cy=\"48\" r=\"2.5\" fill=\"#6b4a3a\"/><circle cx=\"44\" cy=\"50\" r=\"2.5\" fill=\"#6b4a3a\"/><path d=\"M33 56q4 3 8 0\" stroke=\"#6b4a3a\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/>", "ginger": "<path d=\"M50 14a14 14 0 1 1 0 28a14 14 0 0 1 0-28zM30 40q-14-2-22 8q4 8 16 6zM70 40q14-2 22 8q-4 8-16 6zM38 40h24v28l12 24h-14l-10-14l-10 14H26l12-24z\" fill=\"#b8742f\"/><circle cx=\"45\" cy=\"26\" r=\"2.5\" fill=\"#fff\"/><circle cx=\"56\" cy=\"26\" r=\"2.5\" fill=\"#fff\"/><path d=\"M46 33q4 3 8 0\" stroke=\"#fff\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"50\" cy=\"48\" r=\"3.5\" fill=\"#e74c3c\"/><circle cx=\"50\" cy=\"60\" r=\"3.5\" fill=\"#5aa85a\"/><path d=\"M12 50q4 2 8 0M80 50q4 2 8 0\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\"/>", "kagami": "<rect x=\"14\" y=\"78\" width=\"72\" height=\"8\" rx=\"3\" fill=\"#c0392b\"/><ellipse cx=\"50\" cy=\"72\" rx=\"38\" ry=\"14\" fill=\"#fffdf8\" stroke=\"#e5e5ef\" stroke-width=\"3\"/><ellipse cx=\"50\" cy=\"52\" rx=\"26\" ry=\"11\" fill=\"#fffdf8\" stroke=\"#e5e5ef\" stroke-width=\"3\"/><circle cx=\"50\" cy=\"34\" r=\"13\" fill=\"#f39c12\"/><path d=\"M50 22q2-6 8-6\" stroke=\"#5aa85a\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M38 12l14-6l14 6\" stroke=\"#5aa85a\" stroke-width=\"3\" fill=\"none\"/>", "straw": "<path d=\"M52 8l12 0v66q0 18-22 18q-22 0-22-18\" stroke=\"#ff5a7a\" stroke-width=\"12\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M52 8l12 0v30M20 60v14q0 18 22 18\" stroke=\"#fff\" stroke-width=\"3\" stroke-dasharray=\"6 8\" fill=\"none\" opacity=\".85\"/>", "remote": "<rect x=\"30\" y=\"6\" width=\"40\" height=\"88\" rx=\"14\" fill=\"#3b3f4a\"/><circle cx=\"50\" cy=\"22\" r=\"7\" fill=\"#e74c3c\"/><g fill=\"#9aa3b2\"><circle cx=\"40\" cy=\"42\" r=\"5\"/><circle cx=\"60\" cy=\"42\" r=\"5\"/><circle cx=\"40\" cy=\"58\" r=\"5\"/><circle cx=\"60\" cy=\"58\" r=\"5\"/><circle cx=\"40\" cy=\"74\" r=\"5\"/><circle cx=\"60\" cy=\"74\" r=\"5\"/></g><path d=\"M40 6q10-8 20 0\" stroke=\"#f2c14e\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/>"};
+const IMGEXT={"f9": "png", "f10": "png", "f16": "png", "f20": "png", "f31": "png", "f44": "png", "f45": "png", "f46": "png", "f62": "png", "f64": "png", "f69": "png", "f70": "png", "f71": "png", "f78": "png", "f79": "png", "f81": "png", "f99": "png", "f117": "png", "f125": "gif", "f128": "png", "f129": "png", "f131": "gif", "f132": "png", "f134": "png", "f135": "gif", "f137": "gif", "f141": "png", "f143": "png", "f144": "gif", "f145": "png", "f146": "gif", "f147": "gif", "f148": "gif", "f149": "png", "f167": "png", "f173": "gif", "f174": "png", "f175": "gif", "ketchup": "png", "f211": "png", "f221": "png", "f239": "png", "f298": "png", "f287": "png", "f289": "png", "f202": "png", "f269": "png", "f42": "png", "kine": "png", "nobinobi": "png", "cacao": "png", "f83": "png", "f123": "png", "f127": "png", "f139": "png", "f214": "png", "f283": "png"};
+const CATS=[
+ {k:'food',n:'たべもの',e:'🍙',c:'#e0533d',s:'S03'},
+ {k:'sweets',n:'おかし・のみもの',e:'🍩',c:'#e5739b',s:'S04'},
+ {k:'animal',n:'どうぶつ',e:'🐻',c:'#a8682a',s:'S05'},
+ {k:'chara',n:'キャラクター',e:'🌟',c:'#7a5bd6',s:'S06'},
+ {k:'vehicle',n:'のりもの',e:'🚒',c:'#d62f3a',s:'S07'},
+ {k:'place',n:'ばしょ',e:'🏰',c:'#2e86c1',s:'S08'},
+ {k:'xmas',n:'クリスマス・イベント',e:'🎄',c:'#1f8a4c',s:'S09'},
+ {k:'nature',n:'しぜん',e:'🌈',c:'#17a3a3',s:'S10'},
+ {k:'thing',n:'もの',e:'🎈',c:'#e0a21b',s:'S11'},
+ {k:'job',n:'おしごと',e:'🧑‍🚒',c:'#5b6b7a',s:'S12'}
+];
+const SYS={S01:'えもじ なぞなぞ、クリスマスばん！',S02:'クリスマスの かざりを タッチしてね！',S03:'たべもの の なぞなぞ！',S04:'おかし・のみもの の なぞなぞ！',S05:'どうぶつ の なぞなぞ！',S06:'キャラクター の なぞなぞ！',S07:'のりもの の なぞなぞ！',S08:'ばしょ の なぞなぞ！',S09:'クリスマス・イベント の なぞなぞ！',S10:'しぜん の なぞなぞ！',S11:'もの の なぞなぞ！',S12:'おしごと の なぞなぞ！',
+ S16:'えもじを みて、なにか あてて みてね！',S18:'こたえを みてみよう！',S19:'わからなくても だいじょうぶ！ つぎの なぞへ いこう！',S20:'せいかいは…',S21:'せいかい！ やったね！',S23:'おしい！ つぎは できるよ！',S24:'コインを 2まい ゲット！',S25:'コインを 3まい ゲット！',S26:'コインを 5まい ゲット！',S41:'コインを 10まい ゲット！',S27:'このなぞなぞは もう こたえたよ！',S28:'ボーナスもんだい！ ぜんぶ せいかいしたら、すてきな ごほうびが もらえるよ！',
+ S29:'ボーナスもんだい、1ばんめ！',S30:'ボーナスもんだい、2ばんめ！',S31:'ボーナスもんだい、3ばんめ！',S32:'ボーナスもんだい、4ばんめ！',S33:'ボーナスもんだい、5ばんめ！ さいごの もんだいだよ！',S34:'ぜんぶ せいかい！ おめでとう！ ごほうびを ゲットしたよ！',S35:'ざんねん！ また ちょうせん してね！',S36:'メリークリスマス！ あそんでくれて ありがとう！'};
+const COINSYS={2:'S24',3:'S25',5:'S26',10:'S41'};
+const LVNAME={1:'レベル1',2:'レベル2',3:'レベル3'};
+const $=s=>document.querySelector(s);
+const main=$('#main');
+let S={done:{},music:true,voice:true,bonusWon:false};
+try{const r=JSON.parse(localStorage.getItem('xmas-demo-v1')||'null');if(r){S.done=r.done||{};S.bonusWon=!!r.bonusWon}}catch(e){}
+function save(){try{localStorage.setItem('xmas-demo-v1',JSON.stringify({done:S.done,bonusWon:S.bonusWon}))}catch(e){}}
+function pic(a){const m=/^\{(\w+)\}$/.exec(a);if(!m)return a;if(m[1].startsWith('img_')){const k=m[1].slice(4);return `<img src="img/${k}.${IMGEXT[k]||'png'}" alt="" draggable="false">`};return `<svg viewBox="0 0 100 100" role="img" aria-hidden="true">${ICONS[m[1]]}</svg>`}
+
+/* ---------- voice ----------
+ audio/manifest.json (optional) lists ids that have mp3 files: audio/<id>.mp3 .
+ ids: S01.. system, q<id>_hint, q<id>_ja, q<id>_en, q<id>_w<n> (single emoji word).
+ Missing files fall back to the device's own Japanese / English voice. */
+let SPR={},BUF={},BORD=[];
+fetch('audio/sprite.json').then(r=>r.ok?r.json():{}).then(j=>{SPR=j}).catch(()=>{});
+let cur=null;
+function getBuf(g){
+  if(BUF[g])return BUF[g];
+  BUF[g]=fetch('audio/bundle_'+g+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>AC.decodeAudioData(b,res,rej)));
+  BORD.push(g);while(BORD.length>3){delete BUF[BORD.shift()]}
+  BUF[g].catch(()=>{delete BUF[g]});return BUF[g];
+}
+function preload(g){try{if(initAC()&&Object.keys(SPR).length)getBuf(g).catch(()=>{})}catch(e){}}
+function stopVoice(){try{speechSynthesis.cancel()}catch(e){} if(cur){try{cur.pause()}catch(e){}cur=null}}
+function playOne(id,text,lang){
+  return new Promise(res=>{
+    if(!S.voice)return res();
+    const s=SPR[id];
+    if(s&&initAC()){
+      getBuf(s[0]).then(buf=>{const src=AC.createBufferSource();src.buffer=buf;src.connect(AC.destination);
+        cur={pause:()=>{try{src.onended=null;src.stop()}catch(e){}}};src.onended=()=>res();src.start(0,s[1],s[2]);
+      }).catch(()=>tts(text,lang,res));
+      return;
+    }
+    tts(text,lang,res);
+  });
+}
+function tts(text,lang,done){
+  try{
+    const u=new SpeechSynthesisUtterance(text);u.lang=lang==='en'?'en-US':'ja-JP';u.rate=lang==='en'?.9:.85;u.pitch=1.25;
+    const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').startsWith(lang==='en'?'en':'ja'));if(v)u.voice=v;
+    u.onend=done;u.onerror=done;speechSynthesis.speak(u);
+  }catch(e){done()}
+}
+function say(list){stopVoice();duck(true);const tok=Symbol();say.tok=tok;
+  let p=Promise.resolve();
+  list.forEach(([id,t,l])=>{p=p.then(()=>say.tok===tok?playOne(id,t,l||'ja'):0)});
+  p.then(()=>duck(false));}
+const sys=id=>say([[id,SYS[id]]]);
+
+/* ---------- music: jingle-bell music box, built live with Web Audio ---------- */
+let AC=null,mg=null,bgmOn=false,nextT=0,step=0,timer=null;
+const MEL=[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],
+ [65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[64,1],[62,1],[62,1],[64,1],[62,2],[67,2],
+ [64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],
+ [65,1],[65,1],[65,1],[65,1],[65,1],[64,1],[64,1],[64,.5],[64,.5],[67,1],[67,1],[65,1],[62,1],[60,4]];
+const BASS=[48,48,55,55,48,48,55,55];
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function tone(f,t,d,v,type){const o=AC.createOscillator(),g=AC.createGain();o.type=type||'triangle';o.frequency.value=f;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+d);
+  o.connect(g);g.connect(mg);o.start(t);o.stop(t+d+.05)}
+function jingle(t){const n=AC.createBufferSource(),b=AC.createBuffer(1,AC.sampleRate*.12,AC.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);n.buffer=b;
+  const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=6000;const g=AC.createGain();g.gain.value=.25;n.connect(f);f.connect(g);g.connect(mg);n.start(t)}
+const BEAT=.42;
+function sched(){
+  while(nextT<AC.currentTime+.6){
+    const [m,b]=MEL[step%MEL.length];const t=nextT;
+    tone(hz(m+12),t,Math.min(b*BEAT*1.6,1.4),.5);tone(hz(m+24),t,.5,.12,'sine');
+    if(Math.round((t/BEAT))%2===0){jingle(t);tone(hz(BASS[Math.floor(step/4)%BASS.length]+12),t,BEAT*1.8,.28,'sine')}
+    nextT+=b*BEAT;step++;
+    if(step%MEL.length===0)nextT+=BEAT*2;
+  }
+}
+function initAC(){
+  if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();mg=AC.createGain();mg.gain.value=.11;mg.connect(AC.destination)}
+  if(AC.state!=='running'&&AC.resume)AC.resume();return AC;
+}
+function bgm(on){
+  bgmOn=on;
+  if(on){
+    if(!initAC())return;
+    nextT=AC.currentTime+.1;if(!timer)timer=setInterval(()=>{if(bgmOn)sched()},200);
+  }else{if(timer){clearInterval(timer);timer=null}}
+}
+function duck(on){if(mg&&AC)mg.gain.setTargetAtTime(on?.04:.11,AC.currentTime,.1)}
+function sfx(kind){if(!AC||!S.music&&kind!=='x')return;const t=AC.currentTime+.02;
+  const seq=kind==='coin'?[84,91,96]:kind==='win'?[72,76,79,84,88,91,96]:[60,55];
+  seq.forEach((m,i)=>tone(hz(m),t+i*.09,.35,.3,'square'))}
+
+/* ---------- snow ---------- */
+const cv=$('#snow'),cx=cv.getContext('2d');let fl=[];
+function rs(){cv.width=innerWidth;cv.height=innerHeight;fl=Array.from({length:Math.round(innerWidth/18)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:1.5+Math.random()*3.5,s:.4+Math.random()*1,d:Math.random()*6}))}
+addEventListener('resize',rs);rs();
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function snow(){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='#ffffffcc';
+  fl.forEach(f=>{f.y+=f.s;f.d+=.02;f.x+=Math.sin(f.d)*.4;if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()});
+  if(!still)requestAnimationFrame(snow)}
+snow();
+
+/* ---------- screens ---------- */
+function go(html,id){main.innerHTML=html;main.id='main';main.dataset.s=id;main.scrollTop=0;$('#bHome').style.display=id==='title'?'none':'grid'}
+function title(){
+  go(`<section id="s-title" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px">
+  <div class="tree">🎄</div>
+  <h1 class="big">えもじ なぞなぞ<br>クリスマスばん</h1>
+  <div class="sub">Emoji Riddles · Christmas Edition</div>
+  <button class="btn gold" id="go" style="font-size:30px;padding:18px 44px">スタート ▶</button>
+  <div class="note">デモばん · おとが でるよ</div></section>`,'title');
+  $('#go').onclick=()=>{initAC();if(S.music)bgm(true);preload('sys');home(true)};
+}
+function pct(k){const l=ITEMS.filter(i=>i.cat===k);return l.filter(i=>S.done[i.id]).length+'/'+l.length}
+function home(first){
+  go(`<h2 style="margin:6px 0 2px;font-size:28px">すきな かざりを タッチ！</h2>
+  <div class="home-grid">${CATS.map(c=>`<button class="bauble" data-k="${c.k}"><span class="ball" style="background:radial-gradient(circle at 35% 30%,#fff9,${c.c} 55%)">${c.e}</span><span class="nm">${c.n}</span><span class="pr">${pct(c.k)}</span></button>`).join('')}</div>
+  <button class="btn gold bonus-btn" id="bonus">🎄 ボーナス おへや ${S.bonusWon?'✓':''}</button>
+`,'home');
+  main.querySelectorAll('.bauble').forEach(b=>b.onclick=()=>cat(b.dataset.k));
+  $('#bonus').onclick=bonusIntro;
+  if(first)say([['S02',SYS.S02]]);
+}
+function cat(k){
+  const c=CATS.find(x=>x.k===k);
+  const lv=l=>ITEMS.filter(i=>i.cat===k&&i.lv===l);
+  go(`<div class="crumb"><button class="ib" id="back" aria-label="もどる">◀</button><h2>${c.e} ${c.n}</h2></div>
+  ${[1,2,3].map(l=>lv(l).length?`<div class="lvh">${'⭐'.repeat(l)} ${LVNAME[l]}</div><div class="cards">${lv(l).map(i=>`<button class="card ${S.done[i.id]?'done':''}" data-id="${i.id}" aria-label="なぞなぞ"><span>${S.done[i.id]?pic(i.ans):c.e}</span></button>`).join('')}</div>`:'').join('')}`,'cat');
+  $('#back').onclick=()=>home();
+  main.querySelectorAll('.card').forEach(b=>b.onclick=()=>riddle(b.dataset.id,{k}));
+  preload(k);sys(c.s);
+}
+function nextIn(it,ctx){
+  const list=ITEMS.filter(i=>i.cat===it.cat&&i.id!==it.id);
+  const un=list.filter(i=>!S.done[i.id]);const pool=un.length?un:list;
+  const after=pool.filter(i=>ITEMS.indexOf(i)>ITEMS.indexOf(it));return (after[0]||pool[0]);
+}
+function riddle(id,ctx){
+  const it=ITEMS.find(i=>i.id===id),c=CATS.find(x=>x.k===it.cat)||{n:'ボーナス',e:'🎁'};
+  const bonus=ctx.bonus;
+  const words=it.voice;const ok=words.length===it.clue.length;
+  go(`<div class="crumb"><button class="ib" id="back" aria-label="もどる">◀</button>
+    <div class="chips"><span class="chip">${bonus?'🎁 ボーナス '+(ctx.n+1)+'/5':c.e+' '+c.n}</span>${bonus?'':'<span class="chip g">'+'⭐'.repeat(it.lv)+'</span>'}</div></div>
+  <div class="panel">
+    <div class="q">これな〜んだ？</div>
+    <div class="clue">${it.clue.map((e,i)=>`<div class="ct" style="animation-delay:${i*.12}s">${pic(e)}</div>`).join('')}</div>
+    <div class="row"><button class="btn ghost" id="again" style="color:#fff;background:#2d6a4f;box-shadow:0 6px 0 #1b4332">🔊 もういちど</button></div>
+    <div class="row" id="acts">
+      <button class="btn" id="show">こたえを みる</button>
+      ${bonus?'':'<button class="btn ghost" id="skip" style="background:#7b6a5c;box-shadow:0 6px 0 #4b4036">スキップ ▶▶</button>'}
+    </div>
+    <div class="ans" id="ans"><div class="pic">${pic(it.ans)}</div><div class="ja">${it.ja}</div><div class="en">${it.en}</div><div class="earn" id="earn"></div><div class="row" id="after"></div></div>
+  </div>`,'riddle');
+  const hint=()=>say([['q'+id+'_hint',words.join('、')+'。これな〜んだ？']]);
+  $('#back').onclick=()=>bonus?home():cat(it.cat);
+  $('#again').onclick=hint;
+  setTimeout(hint,350);
+  const sk=$('#skip');if(sk)sk.onclick=()=>{sys('S19');const n=nextIn(it,ctx);setTimeout(()=>riddle(n.id,ctx),1800)};
+  $('#show').onclick=()=>reveal(it,ctx);
+}
+function reveal(it,ctx){
+  $('#ans').classList.add('show');$('#acts').style.display='none';$('#again').parentNode.style.display='none';
+  const bonus=ctx.bonus;
+  const talk=[['q'+it.id+'_ja','こたえは、'+it.ja+'！'],['q'+it.id+'_en','The answer is '+it.en+'!','en']];
+  if(bonus){
+    $('#after').innerHTML=`<button class="btn green" id="ok">⭕ せいかい</button><button class="btn ghost" id="ng">✖ ざんねん</button>`;
+    $('#ok').onclick=()=>{ctx.score++;sfx('coin');nextBonus(ctx)};
+    $('#ng').onclick=()=>{sys('S23');nextBonus(ctx,true)};
+    say([['S20',SYS.S20],...talk]);return;
+  }
+  const first=!S.done[it.id];
+  if(first){S.done[it.id]=1;save();$('#earn').textContent='⭐ せいかい！';sfx('coin')}
+  else $('#earn').textContent='✓ もう こたえたよ';
+  const nx=nextIn(it,ctx);
+  $('#after').innerHTML=`<button class="btn gold" id="nx">つぎの なぞへ ▶</button><button class="btn ghost" id="lst" style="background:#7b6a5c;box-shadow:0 6px 0 #4b4036">いちらん</button>`;
+  $('#nx').onclick=()=>riddle(nx.id,ctx);$('#lst').onclick=()=>cat(it.cat);
+  say([...(first?[]:[['S27',SYS.S27]]),...talk]);
+}
+/* ---------- bonus room (find the hidden code letters A-I, Her Trees style) ---------- */
+const RV={R01:'あたたかい おへやに ついたよ！ ひかる かざりを さがして、タッチしてね。',R02:'カードを みてね。じゅんばんに シールの もじを おしてね。',R03:'キラキラ ひかっている ものを、うえから じゅんばんに おしてね。',R04:'マシュマロの すうじの じゅんばんに、もじを おしてね。',R05:'ボタンの もじを、うえから じゅんばんに おしてね。',R06:'ひかった かざりの もじを、えの じゅんばんに おしてね。',R07:'あれれ？ もういちど みてみよう！',R08:'ピンポン！ せいかい！ かざりが ひかったよ！',R09:'まだ ひかっていない かざりが あるよ。ぜんぶ ひからせよう！',R10:'ほしが ひかった！ ぜんぶ クリアー！ メリークリスマス！',R11:'ドアを あけて、おへやに はいってみよう！'};
+Object.assign(SYS,RV);
+const T=(e,l,x)=>`<div class="tl ${x||''}"><b>${e}</b><i>${l}</i></div>`;
+const PZ={
+ gift:{n:'プレゼント',e:'🎁',v:'R02',code:'CBD',hint:'カードの じゅんばんを みてね',
+  board:()=>`<div class="note-card">🔔 ➜ ⭐ ➜ 🎄</div><div class="tiles">${T('🔔','C')}${T('❄️','H')}${T('⭐','B')}${T('🍬','G')}${T('🎄','D')}</div>`},
+ sock:{n:'くつした',e:'🧦',v:'R03',code:'AEH',hint:'✨が ついている ものだけ',
+  board:()=>`<div class="note-card">✨ ひかるものを うえから</div><div class="tiles col">${T('🍬','A','sp')}${T('🧸','C')}${T('🍪','E','sp')}${T('🪀','G')}${T('🍭','H','sp')}</div>`},
+ cocoa:{n:'ココア',e:'☕',v:'R04',code:'FBI',hint:'① ➜ ③ ➜ ② の じゅんばん',
+  board:()=>`<div class="note-card">① ➜ ③ ➜ ②</div><div class="mug">☕</div><div class="tiles">${T('☁️','I').replace('<b>','<b><u>②</u>')}${T('☁️','F').replace('<b>','<b><u>①</u>')}${T('☁️','B').replace('<b>','<b><u>③</u>')}</div>`},
+ ginger:{n:'ジンジャーブレッドマン',e:'🍪',v:'R05',code:'EIA',hint:'うえの ボタンから したへ',
+  board:()=>`<div class="note-card">ボタン ⬇️ うえから</div><div class="gman"><div class="gh">🙂</div><div class="gl">${T('🍬','B')}</div><div class="gb"><span class="btn3" style="background:#d62f3a">E</span><span class="btn3" style="background:#2f9e5b">I</span><span class="btn3" style="background:#2e86c1">A</span></div><div class="gr">${T('🍬','H')}</div></div>`}
+};
+const ORDER=['gift','sock','cocoa','ginger'],POS={gift:[28,76],sock:[82,38],cocoa:[10,62],ginger:[22,52]};
+let RM={solved:{},cur:null,buf:'',wrong:0};
+try{RM.solved=JSON.parse(sessionStorage.getItem('xmas-room')||'{}')}catch(e){}
+function enterRoom(){
+  go(`<section class="doorwrap"><div class="door" id="door" role="button" tabindex="0">🚪<span>タッチして ドアを あけよう</span></div></section>`,'door');
+  say([['R11',SYS.R11]]);
+  const open=()=>{$('#door').classList.add('open');setTimeout(room,900)};
+  $('#door').onclick=open;$('#door').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')open()};
+}
+function room(){
+  const sv=PZ,okc=ORDER.filter(k=>RM.solved[k]).length;
+  go(`<div class="room" id="room">
+    <div class="wall"></div><div class="floor"></div><div class="rug"></div>
+    <div class="win"><span>🌙</span><i></i></div>
+    <div class="fire"><div class="fp">🔥</div><div class="mantel"></div></div>
+    <div class="table"></div>
+    <button class="obj tree" id="o-tree" aria-label="クリスマスツリー"><span class="trunk">🎄</span><span class="star ${RM.won?'lit':''}" id="star">⭐</span></button>
+    ${ORDER.map(k=>`<button class="obj o-${k} ${RM.solved[k]?'lit':''}" data-k="${k}" aria-label="${PZ[k].n}">${PZ[k].e}${RM.solved[k]?'<em>✓</em>':''}</button>`).join('')}
+    <canvas id="fx"></canvas>
+  </div>
+  <div class="row" style="margin-top:12px"><span class="chip g">ひかった かざり ${okc}/4</span>${RM.won?'<button class="btn gold" id="rh">ホームへ</button>':''}</div>`,'room');
+  const rh=$('#rh');if(rh)rh.onclick=()=>home();
+  main.querySelectorAll('.obj[data-k]').forEach(b=>b.onclick=()=>pz(b.dataset.k));
+  $('#o-tree').onclick=treeTap;
+  if(!room.seen){room.seen=1;say([['R01',SYS.R01]])}
+}
+function pad(slots,len){return `<div class="slots" id="slots">${Array.from({length:len},(_,i)=>`<b>${slots[i]||''}</b>`).join('')}</div>
+ <div class="kp">${'ABCDEFGHI'.split('').map(c=>`<button data-c="${c}">${c}</button>`).join('')}<button data-c="⌫" class="bk" aria-label="けす">⌫</button></div>`}
+function openPad(title,e,vid,board,code,onOk,hint){
+  RM.buf='';RM.wrong=0;
+  modal(`<div class="pzhead"><span>${e} ${title}</span><button class="ib sm" id="snd" aria-label="もういちど">🔊</button></div>${board}<div id="padhost">${pad('',code.length)}</div><div class="row"><button class="btn ghost sm" id="hintb" style="display:none;background:#2d6a4f;box-shadow:0 5px 0 #1b4332">💡 ヒント</button><button class="btn ghost sm" id="cls" style="background:#7b6a5c;box-shadow:0 5px 0 #4b4036">もどる</button></div><div class="hinttx" id="hinttx"></div>`);
+  $('#ov').classList.add('wide');
+  const sp=()=>say([[vid,SYS[vid]]]);sp();$('#snd').onclick=sp;
+  $('#cls').onclick=()=>{closeM();stopVoice()};
+  $('#hintb').onclick=()=>{$('#hinttx').textContent='💡 '+hint};
+  $('#padhost').onclick=e=>{const c=e.target.closest('button');if(!c)return;
+    if(c.dataset.c==='⌫')RM.buf=RM.buf.slice(0,-1);else if(RM.buf.length<code.length)RM.buf+=c.dataset.c;
+    $('#slots').innerHTML=Array.from({length:code.length},(_,i)=>`<b>${RM.buf[i]||''}</b>`).join('');
+    if(RM.buf.length===code.length){
+      if(RM.buf===code){$('#slots').classList.add('good');sfx('coin');setTimeout(()=>{closeM();onOk()},700)}
+      else{RM.wrong++;$('#slots').classList.add('bad');sfx('x');say([['R07',SYS.R07]]);if(RM.wrong>=2)$('#hintb').style.display='';
+        setTimeout(()=>{RM.buf='';$('#slots').classList.remove('bad');$('#slots').innerHTML=Array.from({length:code.length},()=>'<b></b>').join('')},650)}
+    }};
+}
+function modal(html){$('#ovbox').innerHTML=html;$('#ov').classList.add('show')}
+function closeM(){$('#ov').classList.remove('show','wide')}
+function pz(k){const p=PZ[k];
+  if(RM.solved[k]){say([['R08',SYS.R08]]);return}
+  openPad(p.n,p.e,p.v,p.board(),p.code,()=>{RM.solved[k]=1;try{sessionStorage.setItem('xmas-room',JSON.stringify(RM.solved))}catch(e){};room();sfx('win');say([['R08',SYS.R08]])},p.hint);
+}
+function treeTap(){
+  if(RM.won){celebrate();return}
+  if(ORDER.some(k=>!RM.solved[k])){say([['R09',SYS.R09]]);const t=$('#o-tree');t.classList.add('shake');setTimeout(()=>t.classList.remove('shake'),500);return}
+  const L={gift:'C',sock:'A',cocoa:'F',ginger:'E'},ord=['sock','gift','ginger','cocoa'];
+  const board=`<div class="note-card">🎁 ➜ 🧦 ➜ ☕ ➜ 🍪</div><div class="star big dim">⭐</div><div class="tiles">${ord.map(k=>T(PZ[k].e,L[k])).join('')}</div>`;
+  openPad('ツリーの ほし','⭐','R06',board,'CAFE',()=>{RM.won=true;room();celebrate();
+    if(!S.bonusWon){S.bonusWon=true;save()}
+    say([['R10',SYS.R10]])},'🎁 いちばんめ から じゅんばんに');
+}
+function celebrate(){
+  sfx('win');setTimeout(()=>sfx('win'),400);
+  const c=$('#fx');if(!c||still)return;const r=c.getBoundingClientRect();c.width=r.width;c.height=r.height;const g=c.getContext('2d');
+  const cols=['#ffc83d','#d62f3a','#2f9e5b','#fff','#5ec8ff','#ff8fc7'];
+  const P=Array.from({length:150},()=>({x:r.width*(.35+Math.random()*.3),y:r.height*.2,vx:(Math.random()-.5)*9,vy:-Math.random()*9-2,c:cols[Math.random()*6|0],s:4+Math.random()*6,a:1}));
+  let n=0;(function f(){g.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.22;p.a-=.006;g.globalAlpha=Math.max(p.a,0);g.fillStyle=p.c;g.fillRect(p.x,p.y,p.s,p.s*1.4)});
+   if(++n<200)requestAnimationFrame(f);else g.clearRect(0,0,c.width,c.height)})();
+  const m=document.createElement('div');m.className='merry';m.textContent='🎄 Merry Christmas! 🎄';$('#room').appendChild(m);setTimeout(()=>m.remove(),4000);
+}
+function bonusIntro(){enterRoom()}
+/* header buttons */
+$('#bReset').onclick=()=>{
+  stopVoice();
+  modal(`<div class="big">🔄</div><h2>あたらしい ひとに こうたい？</h2><div>こたえた なぞなぞが ぜんぶ リセットされるよ！</div><div class="row"><button class="btn" id="rY">リセットする</button><button class="btn ghost" id="rN" style="background:#7b6a5c;box-shadow:0 6px 0 #4b4036">やめる</button></div>`);
+  $('#rN').onclick=closeM;
+  $('#rY').onclick=()=>{S.done={};S.bonusWon=false;RM.solved={};RM.won=false;try{sessionStorage.removeItem('xmas-room')}catch(e){}
+    save();closeM();home()};
+};
+
+$('#bHome').onclick=()=>{stopVoice();home()};
+$('#bMusic').onclick=()=>{S.music=!S.music;$('#bMusic').classList.toggle('off',!S.music);bgm(S.music)};
+$('#bVoice').onclick=()=>{S.voice=!S.voice;$('#bVoice').classList.toggle('off',!S.voice);$('#bVoice').textContent=S.voice?'🔊':'🔇';if(!S.voice)stopVoice()};
+document.addEventListener('visibilitychange',()=>{if(AC){document.hidden?AC.suspend():(S.music&&AC.resume())}});
+try{speechSynthesis.getVoices()}catch(e){}
+title();
+</script>
+</body>
+</html>
