@@ -132,7 +132,7 @@ h1,h2{font-family:var(--disp);font-weight:400;margin:0;text-align:center;text-wr
 .note-card{background:#fff6d6;border:3px dashed #d9a62e;border-radius:14px;padding:8px 18px;font-size:30px;color:var(--ink);transform:rotate(-1.5deg)}
 .tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.tiles.col{flex-direction:column;align-items:center}
 .tl{background:#fff;border:3px solid #e6d3b3;border-radius:16px;min-width:76px;padding:6px 10px;display:flex;flex-direction:column;align-items:center;position:relative;color:var(--ink)}
-.tl b{font-size:38px;font-weight:400;line-height:1.1}.tl i{font-style:normal;font-family:var(--disp);font-size:30px;color:var(--red)}
+.obj img{width:1.15em;height:1.15em;object-fit:contain;display:block}.pzhead img,.note-card img{width:1.2em;height:1.2em;object-fit:contain;vertical-align:middle}.tl b img{width:44px;height:44px;object-fit:contain;display:block}.tl b{font-size:38px;font-weight:400;line-height:1.1}.tl i{font-style:normal;font-family:var(--disp);font-size:30px;color:var(--red)}
 .tl u{position:absolute;left:4px;top:2px;font-size:16px;text-decoration:none;color:#2d6a4f}
 .tl.sp{border-color:#ffc83d;box-shadow:0 0 14px #ffc83d;animation:tw2 1.2s infinite}.tl.sp b::before{content:"✨";font-size:22px}
 @keyframes tw2{50%{box-shadow:0 0 4px #ffc83d}}
@@ -373,7 +373,7 @@ const PZ={
   board:()=>`<div class="note-card">✨ ひかるものを うえから</div><div class="tiles col">${T('🍬','A','sp')}${T('🧸','C')}${T('🍪','E','sp')}${T('🪀','G')}${T('🍭','H','sp')}</div>`},
  cocoa:{n:'ココア',e:'☕',v:'R04',code:'FBI',hint:'① ➜ ③ ➜ ② の じゅんばん',
   board:()=>`<div class="note-card">① ➜ ③ ➜ ②</div><div class="mug">☕</div><div class="tiles">${T('☁️','I').replace('<b>','<b><u>②</u>')}${T('☁️','F').replace('<b>','<b><u>①</u>')}${T('☁️','B').replace('<b>','<b><u>③</u>')}</div>`},
- ginger:{n:'ジンジャーブレッドマン',e:'🍪',v:'R05',code:'EIA',hint:'うえの ボタンから したへ',
+ ginger:{n:'ジンジャーブレッドマン',e:'{img_ginger}',v:'R05',code:'EIA',hint:'うえの ボタンから したへ',
   board:()=>`<div class="note-card">ボタン ⬇️ うえから</div><div class="gman"><div class="gh">🙂</div><div class="gl">${T('🍬','B')}</div><div class="gb"><span class="btn3" style="background:#d62f3a">E</span><span class="btn3" style="background:#2f9e5b">I</span><span class="btn3" style="background:#2e86c1">A</span></div><div class="gr">${T('🍬','H')}</div></div>`}
 };
 const ORDER=['gift','sock','cocoa','ginger'],POS={gift:[28,76],sock:[82,38],cocoa:[10,62],ginger:[22,52]};
@@ -393,7 +393,7 @@ function room(){
     <div class="fire"><div class="fp">🔥</div><div class="mantel"></div></div>
     <div class="table"></div>
     <button class="obj tree" id="o-tree" aria-label="クリスマスツリー"><span class="trunk">🎄</span><span class="star ${RM.won?'lit':''}" id="star">⭐</span></button>
-    ${ORDER.map(k=>`<button class="obj o-${k} ${RM.solved[k]?'lit':''}" data-k="${k}" aria-label="${PZ[k].n}">${PZ[k].e}${RM.solved[k]?'<em>✓</em>':''}</button>`).join('')}
+    ${ORDER.map(k=>`<button class="obj o-${k} ${RM.solved[k]?'lit':''}" data-k="${k}" aria-label="${PZ[k].n}">${pic(PZ[k].e)}${RM.solved[k]?'<em>✓</em>':''}</button>`).join('')}
     <canvas id="fx"></canvas>
   </div>
   <div class="row" style="margin-top:12px"><span class="chip g">ひかった かざり ${okc}/4</span>${RM.won?'<button class="btn gold" id="rh">ホームへ</button>':''}</div>`,'room');
@@ -406,7 +406,7 @@ function pad(slots,len){return `<div class="slots" id="slots">${Array.from({leng
  <div class="kp">${'ABCDEFGHI'.split('').map(c=>`<button data-c="${c}">${c}</button>`).join('')}<button data-c="⌫" class="bk" aria-label="けす">⌫</button></div>`}
 function openPad(title,e,vid,board,code,onOk,hint){
   RM.buf='';RM.wrong=0;
-  modal(`<div class="pzhead"><span>${e} ${title}</span><button class="ib sm" id="snd" aria-label="もういちど">🔊</button></div>${board}<div id="padhost">${pad('',code.length)}</div><div class="row"><button class="btn ghost sm" id="hintb" style="display:none;background:#2d6a4f;box-shadow:0 5px 0 #1b4332">💡 ヒント</button><button class="btn ghost sm" id="cls" style="background:#7b6a5c;box-shadow:0 5px 0 #4b4036">もどる</button></div><div class="hinttx" id="hinttx"></div>`);
+  modal(`<div class="pzhead"><span>${pic(e)} ${title}</span><button class="ib sm" id="snd" aria-label="もういちど">🔊</button></div>${board}<div id="padhost">${pad('',code.length)}</div><div class="row"><button class="btn ghost sm" id="hintb" style="display:none;background:#2d6a4f;box-shadow:0 5px 0 #1b4332">💡 ヒント</button><button class="btn ghost sm" id="cls" style="background:#7b6a5c;box-shadow:0 5px 0 #4b4036">もどる</button></div><div class="hinttx" id="hinttx"></div>`);
   $('#ov').classList.add('wide');
   const sp=()=>say([[vid,SYS[vid]]]);sp();$('#snd').onclick=sp;
   $('#cls').onclick=()=>{closeM();stopVoice()};
@@ -430,7 +430,7 @@ function treeTap(){
   if(RM.won){celebrate();return}
   if(ORDER.some(k=>!RM.solved[k])){say([['R09',SYS.R09]]);const t=$('#o-tree');t.classList.add('shake');setTimeout(()=>t.classList.remove('shake'),500);return}
   const L={gift:'C',sock:'A',cocoa:'F',ginger:'E'},ord=['sock','gift','ginger','cocoa'];
-  const board=`<div class="note-card">🎁 ➜ 🧦 ➜ ☕ ➜ 🍪</div><div class="star big dim">⭐</div><div class="tiles">${ord.map(k=>T(PZ[k].e,L[k])).join('')}</div>`;
+  const board=`<div class="note-card">🎁 ➜ 🧦 ➜ ☕ ➜ ${pic('{img_ginger}')}</div><div class="star big dim">⭐</div><div class="tiles">${ord.map(k=>T(pic(PZ[k].e),L[k])).join('')}</div>`;
   openPad('ツリーの ほし','⭐','R06',board,'CAFE',()=>{RM.won=true;room();celebrate();
     if(!S.bonusWon){S.bonusWon=true;save()}
     say([['R10',SYS.R10]])},'🎁 いちばんめ から じゅんばんに');
